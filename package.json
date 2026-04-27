@@ -1,0 +1,12 @@
+{
+  "name": "cooking-fundamentals",
+  "version": "0.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Mobile app teaching cooking fundamentals — Duolingo for cooking.",
+  "author": "Alberto Lopez <lopez@lovelysystems.com>",
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@10.33.2"
+}

@@ -1,0 +1,49 @@
+# Dependencies
+node_modules
+.pnpm-store
+
+# Logs
+*.log
+
+# Env (never commit secrets)
+.env
+.env.local
+.env.*.local
+
+# Build output
+dist
+build
+.expo
+.expo-shared
+web-build
+.turbo
+coverage
+
+# Expo / EAS managed native projects
+android/
+ios/
+
+# EAS credentials & native signing material
+*.jks
+*.p8
+*.p12
+*.keystore
+*.mobileprovision
+*.pem
+*.key
+
+# Supabase local state
+supabase/.branches
+supabase/.temp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.example.json
+.idea/
+*.swp
+*.swo
