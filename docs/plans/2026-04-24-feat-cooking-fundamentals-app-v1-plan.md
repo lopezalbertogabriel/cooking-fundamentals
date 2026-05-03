@@ -940,6 +940,13 @@ cohort so we can learn what predicts conversion and retention.
   platform-specific code in adapters.
 - **LLM short-answer grading, voice, drag-to-match:** hold until usage
   data demands them.
+- **Cooking knowledge tool (v2/v3):** an in-app, fast-access reference
+  layer that surfaces the user's unlocked concepts and skills against
+  what they're about to cook. Framed as a personalized cheat sheet that
+  grows with their learned content — *not* a planner, recipe generator,
+  or shopping-list app (the brainstorm explicitly rejected those
+  directions). Trigger to formalize: friends-beta users asking "OK, I
+  learned this — now what do I do with it?". Until then, parked.
 
 ## Documentation Plan
 
