@@ -12,6 +12,15 @@ const LessonId = z.string().regex(/^l_[a-z0-9_]+$/);
 const QuizItemId = z.string().regex(/^q_[a-z0-9_]+$/);
 const ChapterId = z.string().regex(/^ch_[a-z0-9_]+$/);
 
+// Branches are the top-level content groupings. SFAH pillars to start;
+// extends as new branches (specialised tracks like spices, plant-based,
+// fish, etc.) are added. The original "core / side branch" distinction
+// from the brainstorm collapses into the lesson dependency graph —
+// "core" branches are simply the ones whose entry-level lessons have
+// no requires_lesson_ids; "side" branches gate behind core lessons.
+const BranchIdSchema = z.enum(["salt", "fat", "acid", "heat"]);
+export type BranchId = z.infer<typeof BranchIdSchema>;
+
 const ConceptSchema = z.object({
   id: ConceptId,
   title: z.string().min(1),
@@ -31,14 +40,19 @@ const LessonSchema = z.object({
   ordinal: z.number().int().nonnegative(),
   title: z.string().min(1),
   intro: z.string().min(1),
-  // The order concepts are taught in this lesson. Concept ids must exist
-  // in the bundle's concepts list (validated separately as a cross-ref).
+  // Concepts taught in this lesson, in teaching order. Concept ids must
+  // exist somewhere in the merged bundle (cross-ref validated globally).
   concept_ids: z.array(ConceptId).min(1),
+  // Other lessons that must be completed before this lesson unlocks.
+  // Cross-branch is allowed and expected — that's how the spiraled
+  // curriculum works (e.g. l_salt_601 may require l_fat_101 + l_acid_101).
+  // Validated globally for existence + acyclicity.
+  requires_lesson_ids: z.array(LessonId).default([]),
 });
 
 // Quiz items. v1 ships only MCQ — image-id, image-A/B, tap-to-order
-// return for Milestone B per the milestone-A plan. The discriminated
-// union shape is set up now so adding new types is an additive change.
+// return for Milestone B. Discriminated union shape so adding new
+// types stays additive.
 const McqItemSchema = z.object({
   id: QuizItemId,
   type: z.literal("mcq"),
@@ -52,17 +66,41 @@ const McqItemSchema = z.object({
 
 const QuizItemSchema = z.discriminatedUnion("type", [McqItemSchema]);
 
-export const ContentBundleSchema = z.object({
+// Per-file shape: one file per branch. Arrays default to [] so a
+// branch can ship a chapter and concepts without lessons yet, etc.
+// Empty branches are allowed at this layer; the merged bundle is
+// what's required to be non-empty.
+export const BranchFileSchema = z.object({
   schema_version: z.literal(1),
-  chapters: z.array(ChapterSchema).min(1),
-  concepts: z.array(ConceptSchema).min(1),
-  lessons: z.array(LessonSchema).min(1),
-  quiz_items: z.array(QuizItemSchema).min(1),
+  branch_id: BranchIdSchema,
+  chapters: z.array(ChapterSchema).default([]),
+  concepts: z.array(ConceptSchema).default([]),
+  lessons: z.array(LessonSchema).default([]),
+  quiz_items: z.array(QuizItemSchema).default([]),
 });
 
-export type Concept = z.infer<typeof ConceptSchema>;
-export type Chapter = z.infer<typeof ChapterSchema>;
-export type Lesson = z.infer<typeof LessonSchema>;
-export type QuizItem = z.infer<typeof QuizItemSchema>;
-export type McqItem = z.infer<typeof McqItemSchema>;
+// Branch-stamped variants — the loader stamps `branch_id` onto each
+// item during merge so the runtime can answer "which branch does
+// this concept belong to?" without looking it back up.
+const ChapterStampedSchema = ChapterSchema.extend({ branch_id: BranchIdSchema });
+const ConceptStampedSchema = ConceptSchema.extend({ branch_id: BranchIdSchema });
+const LessonStampedSchema = LessonSchema.extend({ branch_id: BranchIdSchema });
+const McqItemStampedSchema = McqItemSchema.extend({ branch_id: BranchIdSchema });
+const QuizItemStampedSchema = z.discriminatedUnion("type", [McqItemStampedSchema]);
+
+// Merged-bundle shape: requires at least one of each top-level array
+// (otherwise there's nothing to render).
+export const ContentBundleSchema = z.object({
+  chapters: z.array(ChapterStampedSchema).min(1),
+  concepts: z.array(ConceptStampedSchema).min(1),
+  lessons: z.array(LessonStampedSchema).min(1),
+  quiz_items: z.array(QuizItemStampedSchema).min(1),
+});
+
+export type Concept = z.infer<typeof ConceptStampedSchema>;
+export type Chapter = z.infer<typeof ChapterStampedSchema>;
+export type Lesson = z.infer<typeof LessonStampedSchema>;
+export type QuizItem = z.infer<typeof QuizItemStampedSchema>;
+export type McqItem = z.infer<typeof McqItemStampedSchema>;
+export type BranchFile = z.infer<typeof BranchFileSchema>;
 export type ContentBundle = z.infer<typeof ContentBundleSchema>;

@@ -4,10 +4,10 @@ Repo-level scripts.
 
 ## `validate-content.ts`
 
-Validates `apps/mobile/src/shared/content/data.json` against the same
-Zod schema the app uses at runtime, plus the same cross-reference
-checks (every concept_id referenced in a lesson or quiz item must
-exist in the bundle's concepts list).
+Validates every JSON file in `apps/mobile/src/shared/content/branches/`
+against the same Zod schemas the app uses at runtime — first per-file
+(BranchFileSchema), then the merged bundle (ContentBundleSchema), with
+duplicate-id, cross-reference, and lesson-dependency-cycle checks.
 
 Run from repo root:
 

@@ -10,7 +10,9 @@ fill in per batch.
 1. ChatGPT → **New Project** → name it "Cooking Fundamentals content".
 2. **Project files** → upload:
    - `apps/mobile/src/shared/content/schema.ts`
-   - `apps/mobile/src/shared/content/data.json`
+   - Every existing branch file you want as a style/reference anchor
+     (e.g. `branches/salt.json` when generating Fat content so the
+     model picks up your voice and depth target)
 3. **Project settings → Custom instructions** → paste the entire
    "Project instructions" block below.
 4. For every new batch: start a fresh chat *inside the project* and
@@ -90,7 +92,7 @@ knows to replace it.
 - Don't paraphrase Samin Nosrat's *Salt Fat Acid Heat* prose
   specifically — write your own (trademark/IP discipline).
 - Don't include recipes. We teach principles, not dishes.
-- Don't repeat concepts already in `data.json`. Always check first.
+- Don't repeat concepts already in the existing branch files. Always check first.
 - Don't write quizzes that test a fact none of the lesson's concept
   summaries covered.
 - Don't lift Kenji's specific examples verbatim — paraphrase and cite.
@@ -101,7 +103,7 @@ Strict JSON only. No prose around it. No markdown fences. No `//`
 comments inside JSON. Each top-level batch is a single object with
 `chapters` (only if introducing a new chapter), `concepts`, `lessons`,
 and `quiz_items` arrays — drop-in compatible with the existing
-`data.json` structure. The reviewer merges into the bundle and runs
+the existing branch files structure. The reviewer merges into the bundle and runs
 `pnpm validate`.
 ```
 
@@ -116,7 +118,7 @@ smoke point and flavour intensity">.
 
 Generate:
 - 5 new concepts. NEW GROUND ONLY — review the existing `concepts`
-  array in `data.json` and do not duplicate. Mix difficulties 1–3 for
+  array in the existing branch files and do not duplicate. Mix difficulties 1–3 for
   level 101, 2–4 for level 201, 3–5 for level 301.
 - 8 quiz items distributed across the 5 concepts (so ~1–2 per
   concept; the most-important concept gets 2, others 1). Vary the
@@ -132,10 +134,14 @@ regenerate, but feel free to build on them):
 Constraints:
 - Plain text only in stem/explanation/intro/summary.
 - All numerical claims sourced (`_source` field).
-- Output a single JSON object with `concepts`, `lessons`,
-  `quiz_items` arrays at top level. Add a `chapters` array only if
-  this batch introduces a new chapter (e.g. switching from Salt to
-  Fat for the first time).
+- Output a single JSON object matching the BranchFileSchema:
+  `schema_version: 1`, `branch_id: "<topic>"`, then `chapters`,
+  `concepts`, `lessons`, `quiz_items` arrays. The reviewer drops it
+  into `apps/mobile/src/shared/content/branches/<topic>.json` (new
+  branch) or merges into an existing branch file.
+- For lessons that build on prior lessons (same branch or cross-
+  branch), populate `requires_lesson_ids` with the prerequisite
+  lesson ids. The dependency graph drives unlocks at runtime.
 - After generating, list the `_uncertain: true` items in a separate
   follow-up message so the reviewer can target them first.
 ```

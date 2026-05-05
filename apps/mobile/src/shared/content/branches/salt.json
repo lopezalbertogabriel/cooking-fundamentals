@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "branch_id": "salt",
   "chapters": [
     {
       "id": "ch_salt",
@@ -45,14 +46,15 @@
       "chapter_id": "ch_salt",
       "ordinal": 0,
       "title": "Salt 101 — when and how",
-      "intro": "Salt is the single most important seasoning, and the one most home cooks under-use or apply at the wrong time. This lesson covers what salt actually does, when to add it, and why every salt isn't interchangeable.",
+      "intro": "Salt is the single most important seasoning, and most home cooks either under-use it or add it at the wrong time. This lesson covers what salt does, when to add it, why salt types are not interchangeable, and how to avoid mistakes that are hard to fix.",
       "concept_ids": [
         "c_salt_purposes",
         "c_salt_timing_proteins",
         "c_salt_diffusion",
         "c_salt_kinds",
         "c_salt_irreversible"
-      ]
+      ],
+      "requires_lesson_ids": []
     }
   ],
   "quiz_items": [
@@ -120,7 +122,9 @@
       "id": "q_salt_diffusion_eggplant",
       "type": "mcq",
       "primary_concept_id": "c_salt_diffusion",
-      "secondary_concept_ids": ["c_salt_purposes"],
+      "secondary_concept_ids": [
+        "c_salt_purposes"
+      ],
       "stem": "Why salt sliced eggplant before cooking?",
       "options": [
         "To add flavour deep into the flesh",
