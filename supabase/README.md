@@ -51,3 +51,22 @@ For the v1 `profiles` migration specifically:
   `profiles_select_own`, `profiles_update_own`, `profiles_insert_own`.
 - A trigger `on_auth_user_created` on `auth.users` auto-creates a
   `profiles` row at signup.
+
+## Authentication setup (one-time, dashboard)
+
+For the magic-link sign-in flow (PR 5) to work, the deep-link URLs the
+app uses must be allowlisted in the Supabase dashboard:
+
+1. **Authentication → URL Configuration → Redirect URLs** → add both:
+   - `cooking://**` — production / EAS dev clients
+   - `exp://**` — Expo Go (URL changes per LAN; wildcard covers all)
+2. **Authentication → Providers → Email** → ensure **Enable Email
+   provider** is on (default on for new projects). For dev, you can
+   leave **Confirm email** off so the first sign-in goes straight
+   through; for production turn it on.
+3. **Authentication → URL Configuration → Site URL** → can stay at the
+   default; we don't ship a web client.
+
+Without the redirect-URL allowlist entry, magic-link clicks come back
+with `error_description=redirect_to is not allowed` and the app routes
+the user back to `/sign-in`.

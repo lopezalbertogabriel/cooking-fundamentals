@@ -22,7 +22,11 @@ export const supabase = createClient(env.supabaseUrl, env.supabasePublishableKey
     autoRefreshToken: true,
     persistSession: true,
     // RN doesn't have URL-fragment redirects; magic-link callbacks come in
-    // through a deep-link handler we wire in PR 5.
+    // through a deep-link handler — see app/auth/callback.tsx.
     detectSessionInUrl: false,
+    // PKCE: explicit. The SDK generates a code verifier on signInWithOtp,
+    // stores it via the storage adapter above, and reads it back during
+    // exchangeCodeForSession. Safer than the implicit-token flow on mobile.
+    flowType: "pkce",
   },
 });
