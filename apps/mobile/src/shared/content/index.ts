@@ -76,4 +76,4 @@ export const content = {
     parsed.lessons.find((l) => l.id === id),
 };
 
-export type { Chapter, Concept, Lesson, QuizItem } from "./schema";
+export type { Chapter, Concept, Lesson, McqItem, QuizItem } from "./schema";

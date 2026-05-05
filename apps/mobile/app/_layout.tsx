@@ -37,6 +37,7 @@ export default function RootLayout() {
           <Stack.Screen name="sign-in" />
           <Stack.Screen name="auth/callback" />
           <Stack.Screen name="dev/kitchen-sink" options={{ headerShown: true }} />
+          <Stack.Screen name="lesson/[id]" options={{ headerShown: true }} />
         </Stack>
       </AuthGate>
     </AuthProvider>
