@@ -17,7 +17,7 @@
     {
       "id": "c_salt_timing_proteins",
       "title": "Salt proteins early, or right before — never the in-between",
-      "summary": "Salt pulls moisture from a protein in the first 10–20 minutes. If you cook in that window the surface is wet and won't sear. Salt right before cooking (surface dry) or hours ahead (moisture pulled out, then reabsorbed seasoned).",
+      "summary": "Salt pulls moisture from a protein in the first 10–20 minutes. If you cook in that window the surface is wet and won't sear. Salt right before cooking (surface dry) or hours-to-overnight ahead (moisture is pulled out, then reabsorbed, carrying the salt deep inside). The hours-ahead version is called dry brining — no water, just salt and time.",
       "difficulty": 2
     },
     {
@@ -94,7 +94,7 @@
       "stem": "Salting chicken the night before cooking is called:",
       "options": [
         "Marinating",
-        "Brining (specifically, dry brining)",
+        "Dry brining",
         "Curing",
         "Aging"
       ],

@@ -8,5 +8,11 @@
   "engines": {
     "node": ">=22"
   },
-  "packageManager": "pnpm@10.33.2"
+  "packageManager": "pnpm@10.33.2",
+  "scripts": {
+    "validate": "tsx scripts/validate-content.ts"
+  },
+  "devDependencies": {
+    "tsx": "^4.21.0"
+  }
 }

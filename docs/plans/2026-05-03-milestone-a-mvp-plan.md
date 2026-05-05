@@ -65,7 +65,7 @@ to Milestone B. If it feels off, fix the loop before adding anything.
 | 4. Phase 2-min: content schema + 1 lesson | new PR | 6–10 h | ✅ shipped |
 | 5a. Phase 3-min foundation: review_log + user_concept_state + submit | new PR | 4–6 h | ✅ shipped |
 | 5b. Phase 3-min UI: lesson player + MCQ component | new PR | 12–18 h | ✅ shipped |
-| 5c. Phase 3-min planner: session item selection + mastery integration | new PR | 10–14 h | next |
+| 5c. Phase 3-min planner: session item selection + mastery integration | new PR | 10–14 h | ✅ shipped (slim — full planner deferred to Milestone B) |
 | 6. Phase 4-min: skill claim + journal | new PR | 4–6 h | — |
 | 7. **Milestone A demo** — capture a sim screen-recording | — | 1 h | — |
 

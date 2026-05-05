@@ -1,26 +1,34 @@
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { useMemo, useState } from "react";
-import { View } from "react-native";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { ActivityIndicator, View } from "react-native";
 
 import { Button } from "@/src/shared/ui/Button";
 import { Card } from "@/src/shared/ui/Card";
 import { Screen } from "@/src/shared/ui/Screen";
 import { Text } from "@/src/shared/ui/Text";
-import { space } from "@/src/shared/theme";
-import { content, type HashedQuizItem } from "@/src/shared/content";
+import { colors, space } from "@/src/shared/theme";
+import { content, type Concept, type HashedQuizItem } from "@/src/shared/content";
 import { MCQ } from "@/src/features/lesson/MCQ";
+import type { MasteryFields } from "@/src/features/learning/mastery";
+import { shuffle } from "@/src/features/learning/shuffle";
 import { submitAttempt } from "@/src/features/learning/submit";
+import { useMasteryState } from "@/src/features/learning/useMasteryState";
 import { uuidv4 } from "@/src/features/learning/uuid";
 
 // Lesson player state machine. For Milestone A: intro → theory cards
-// (one per concept in lesson.concept_ids order) → quiz items (in array
-// order — smart selection lands in step 5c) → complete.
+// (one per concept in lesson.concept_ids order, mastered ones filtered
+// out) → quiz items (filtered + shuffled) → complete. If everything in
+// the lesson is already mastered, the intro becomes an "all mastered"
+// state and the quiz path is skipped.
 //
-// Each user answer fires submitAttempt fire-and-forget. submitAttempt is
-// idempotent via composite-PK upsert in step 5a, so retries are safe.
-// We don't await it in the UI: the lesson loop should never block on
-// network. Errors are logged for debugging; queueing for retry lands
-// when persistence is built out post-Milestone-A.
+// The play "plan" (which concepts to teach, which items to quiz, in
+// what shuffle) is captured at Begin / Play-again click time. Mid-
+// session mastery flips don't disappear items the user is currently
+// working through. Replays re-evaluate the filter so just-mastered
+// concepts graduate out.
+//
+// Each user answer fires submitAttempt fire-and-forget. Idempotent via
+// the composite-PK upsert from step 5a; UI never blocks on network.
 
 type Phase =
   | { kind: "intro" }
@@ -32,6 +40,11 @@ type AnswerLog = {
   itemId: string;
   conceptId: string;
   correct: boolean;
+};
+
+type SessionPlan = {
+  concepts: Concept[];
+  items: HashedQuizItem[];
 };
 
 export default function LessonPlayer() {
@@ -46,10 +59,9 @@ export default function LessonPlayer() {
       .filter((c): c is NonNullable<typeof c> => c !== undefined);
   }, [lesson]);
 
-  // Quiz items for this lesson: every item whose primary concept is in
-  // the lesson's concept set, in the order they appear in the bundle.
-  // Step 5c will replace this with a planner that mixes new and review
-  // items based on user_concept_state.
+  // Quiz items for this lesson — every item whose primary concept is
+  // in the lesson's concept set, in the order they appear in the
+  // bundle. The session plan further filters and shuffles these.
   const quizItems = useMemo<HashedQuizItem[]>(() => {
     if (!lesson) return [];
     const lessonConceptSet = new Set(lesson.concept_ids);
@@ -58,11 +70,40 @@ export default function LessonPlayer() {
     );
   }, [lesson]);
 
-  // Generate one session id per lesson play. Multiple plays = multiple
-  // sessions (which the mastery rule wants — distinct-sessions counter).
+  const { data: mastery, loading: masteryLoading } = useMasteryState();
+
   const [sessionId] = useState(() => uuidv4());
   const [phase, setPhase] = useState<Phase>({ kind: "intro" });
   const [answers, setAnswers] = useState<AnswerLog[]>([]);
+  const [masteryByConcept, setMasteryByConcept] = useState<Map<string, MasteryFields>>(
+    () => new Map(),
+  );
+
+  // Build a play plan: filter out mastered concepts (combining DB state
+  // + this session's local state) and shuffle the remaining items.
+  // Re-runs only when invoked explicitly (initial load + Play again).
+  const buildPlan = useCallback((): SessionPlan => {
+    const masteredSet = new Set<string>();
+    for (const c of concepts) {
+      if (mastery.get(c.id)?.mastered_at) masteredSet.add(c.id);
+    }
+    for (const [cid, state] of masteryByConcept) {
+      if (state.mastered_at) masteredSet.add(cid);
+    }
+    return {
+      concepts: concepts.filter((c) => !masteredSet.has(c.id)),
+      items: shuffle(quizItems.filter((q) => !masteredSet.has(q.primary_concept_id))),
+    };
+  }, [concepts, quizItems, mastery, masteryByConcept]);
+
+  const [plan, setPlan] = useState<SessionPlan | null>(null);
+
+  // Build the initial plan once mastery has loaded.
+  useEffect(() => {
+    if (plan === null && !masteryLoading && lesson) {
+      setPlan(buildPlan());
+    }
+  }, [plan, masteryLoading, lesson, buildPlan]);
 
   if (!lesson) {
     return (
@@ -81,37 +122,97 @@ export default function LessonPlayer() {
     );
   }
 
+  // Loading mastery / building first plan.
+  if (plan === null) {
+    return (
+      <>
+        <Stack.Screen options={{ title: lesson.title, headerBackTitle: "" }} />
+        <Screen>
+          <View style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: space.md }}>
+            <ActivityIndicator />
+            <Text variant="body" muted>
+              Loading…
+            </Text>
+          </View>
+        </Screen>
+      </>
+    );
+  }
+
+  const allMastered = plan.concepts.length === 0 && plan.items.length === 0;
   const correctCount = answers.filter((a) => a.correct).length;
-  const totalCount = quizItems.length;
+  const totalCount = plan.items.length;
 
   const onAnswer = (item: HashedQuizItem, correct: boolean, responseMs: number) => {
     setAnswers((prev) => [
       ...prev,
       { itemId: item.id, conceptId: item.primary_concept_id, correct },
     ]);
-    void submitAttempt({ item, correct, responseMs, sessionId }).catch((err) => {
-      console.error("[lesson] submitAttempt failed:", err);
-    });
+    void submitAttempt({ item, correct, responseMs, sessionId })
+      .then((result) => {
+        setMasteryByConcept((prev) => {
+          const next = new Map(prev);
+          for (const pc of result.perConcept) {
+            next.set(pc.conceptId, pc.state);
+          }
+          return next;
+        });
+      })
+      .catch((err) => {
+        console.error("[lesson] submitAttempt failed:", err);
+      });
   };
 
   const advanceQuiz = (currentIndex: number) => {
-    if (currentIndex + 1 < quizItems.length) {
+    if (currentIndex + 1 < plan.items.length) {
       setPhase({ kind: "quiz", index: currentIndex + 1 });
     } else {
       setPhase({ kind: "complete" });
     }
   };
 
+  const playAgain = () => {
+    setPlan(buildPlan());
+    setAnswers([]);
+    setPhase({ kind: "intro" });
+  };
+
   return (
     <>
       <Stack.Screen options={{ title: lesson.title, headerBackTitle: "" }} />
       <Screen scroll>
-        {phase.kind === "intro" ? (
+        {phase.kind === "intro" && allMastered ? (
+          <View style={{ gap: space.lg }}>
+            <Text variant="h2">{lesson.title}</Text>
+            <Card bordered={false} style={{ backgroundColor: "#ecfdf5" }}>
+              <Text variant="title" style={{ color: colors.success }}>
+                Mastered
+              </Text>
+              <Text variant="body" muted style={{ marginTop: space.xs }}>
+                You’ve mastered every concept in this lesson. They’ll come
+                back for review later as your memory fades — that’s how
+                the spacing works.
+              </Text>
+            </Card>
+            <Button
+              label="Back home"
+              size="lg"
+              fullWidth
+              onPress={() => router.replace("/")}
+            />
+          </View>
+        ) : null}
+
+        {phase.kind === "intro" && !allMastered ? (
           <View style={{ gap: space.lg }}>
             <Text variant="h2">{lesson.title}</Text>
             <Text variant="body">{lesson.intro}</Text>
             <Text variant="small" muted>
-              {concepts.length} ideas to cover · {quizItems.length} quick questions
+              {plan.concepts.length} idea{plan.concepts.length === 1 ? "" : "s"} to cover ·{" "}
+              {plan.items.length} quick question{plan.items.length === 1 ? "" : "s"}
+              {plan.concepts.length < concepts.length
+                ? ` · ${concepts.length - plan.concepts.length} already mastered (skipped)`
+                : ""}
             </Text>
             <Button
               label="Begin"
@@ -122,19 +223,19 @@ export default function LessonPlayer() {
           </View>
         ) : null}
 
-        {phase.kind === "theory" ? (
+        {phase.kind === "theory" && plan.concepts[phase.index] ? (
           <View style={{ gap: space.lg }}>
             <Text variant="small" muted>
-              Idea {phase.index + 1} of {concepts.length}
+              Idea {phase.index + 1} of {plan.concepts.length}
             </Text>
-            <Text variant="h2">{concepts[phase.index]?.title}</Text>
-            <Text variant="body">{concepts[phase.index]?.summary}</Text>
+            <Text variant="h2">{plan.concepts[phase.index].title}</Text>
+            <Text variant="body">{plan.concepts[phase.index].summary}</Text>
             <Button
-              label={phase.index + 1 < concepts.length ? "Next" : "Start the quiz"}
+              label={phase.index + 1 < plan.concepts.length ? "Next" : "Start the quiz"}
               size="lg"
               fullWidth
               onPress={() => {
-                if (phase.index + 1 < concepts.length) {
+                if (phase.index + 1 < plan.concepts.length) {
                   setPhase({ kind: "theory", index: phase.index + 1 });
                 } else {
                   setPhase({ kind: "quiz", index: 0 });
@@ -144,17 +245,17 @@ export default function LessonPlayer() {
           </View>
         ) : null}
 
-        {phase.kind === "quiz" && quizItems[phase.index] ? (
+        {phase.kind === "quiz" && plan.items[phase.index] ? (
           <View style={{ gap: space.lg }}>
             <Text variant="small" muted>
-              Question {phase.index + 1} of {quizItems.length}
+              Question {phase.index + 1} of {plan.items.length}
             </Text>
             <MCQ
-              key={quizItems[phase.index].id}
-              item={quizItems[phase.index]}
+              key={plan.items[phase.index].id}
+              item={plan.items[phase.index]}
               itemIndex={phase.index}
               onAnswer={(correct, responseMs) =>
-                onAnswer(quizItems[phase.index], correct, responseMs)
+                onAnswer(plan.items[phase.index], correct, responseMs)
               }
               onContinue={() => advanceQuiz(phase.index)}
             />
@@ -176,21 +277,47 @@ export default function LessonPlayer() {
                     : "Worth another pass — the explanations have you covered."}
               </Text>
             </Card>
+
+            <View style={{ gap: space.sm }}>
+              <Text variant="title">What you’ve mastered</Text>
+              {plan.concepts.map((c) => {
+                const state = masteryByConcept.get(c.id);
+                const mastered = state?.mastered_at !== null && state?.mastered_at !== undefined;
+                const streak = state?.correct_streak ?? 0;
+                return (
+                  <Card key={c.id}>
+                    <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: space.md }}>
+                      <View style={{ flex: 1 }}>
+                        <Text variant="body" weight="600">
+                          {c.title}
+                        </Text>
+                        <Text variant="small" muted style={{ marginTop: 2 }}>
+                          {mastered
+                            ? "Mastered"
+                            : streak > 0
+                              ? `Streak ${streak} — keep going`
+                              : "Not yet mastered"}
+                        </Text>
+                      </View>
+                      <Text
+                        variant="title"
+                        style={{ color: mastered ? colors.success : colors.fgMuted }}
+                      >
+                        {mastered ? "✓" : "·"}
+                      </Text>
+                    </View>
+                  </Card>
+                );
+              })}
+            </View>
+
             <Button
               label="Back home"
               size="lg"
               fullWidth
               onPress={() => router.replace("/")}
             />
-            <Button
-              label="Play again"
-              variant="secondary"
-              fullWidth
-              onPress={() => {
-                setAnswers([]);
-                setPhase({ kind: "intro" });
-              }}
-            />
+            <Button label="Play again" variant="secondary" fullWidth onPress={playAgain} />
           </View>
         ) : null}
       </Screen>
