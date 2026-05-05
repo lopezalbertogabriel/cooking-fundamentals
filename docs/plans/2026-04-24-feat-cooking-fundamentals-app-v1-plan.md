@@ -947,6 +947,16 @@ cohort so we can learn what predicts conversion and retention.
   or shopping-list app (the brainstorm explicitly rejected those
   directions). Trigger to formalize: friends-beta users asking "OK, I
   learned this — now what do I do with it?". Until then, parked.
+- **Content backoffice / DB-managed content:** today's bundle lives as
+  a single JSON file in-repo and ships via EAS Update, so content
+  edits don't require app-store releases. Migrate concepts/lessons/
+  quiz_items into Supabase tables (with public-read + admin-write RLS)
+  and build a small backoffice (Next.js + Supabase) when one of these
+  triggers fires: (a) founder fatigue at editing JSON, (b) hiring a
+  non-developer content author, (c) wanting A/B-tested content
+  variants per cohort, (d) localisation scales. Schema we ship in
+  Phase 2-min maps directly to tables; estimated migration ~50 h
+  (~1 week focused).
 
 ## Documentation Plan
 
