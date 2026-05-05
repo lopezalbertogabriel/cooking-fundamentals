@@ -957,6 +957,17 @@ cohort so we can learn what predicts conversion and retention.
   variants per cohort, (d) localisation scales. Schema we ship in
   Phase 2-min maps directly to tables; estimated migration ~50 h
   (~1 week focused).
+- **Levels / spiral curriculum (v2):** revisit the same topic at
+  increasing depth. Salt → `l_salt_101` (basics) → `l_salt_201`
+  (timing & dynamics) → `l_salt_301` (per-protein, per-cut nuance).
+  Pedagogically validated (Duolingo crowns, Khan Academy mastery).
+  Shape: add `level: 1|2|3` field on `Lesson`; introduce `Topic` as a
+  parent grouping lessons that target the same area; concepts can be
+  shared across levels (reinforced) or level-specific (new mastery
+  target). Mastery stays per-concept — already what we have. Skill
+  tree UI fills 3 nodes per topic, one per level. Schema we ship in
+  Phase 2-min extends cleanly. Trigger to formalise: a friends-beta
+  user finishing a lesson and asking "what's next on this?".
 
 ## Documentation Plan
 
