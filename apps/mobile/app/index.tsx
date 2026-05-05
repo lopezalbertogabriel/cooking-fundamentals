@@ -13,7 +13,6 @@ import { content } from "@/src/shared/content";
 export default function Index() {
   const { session, signOut } = useAuth();
   const email = session?.user?.email ?? "";
-  const firstLesson = content.lessons[0];
 
   const { data: mastery, refresh } = useMasteryState();
 
@@ -31,6 +30,15 @@ export default function Index() {
     (s) => s.mastered_at !== null,
   ).length;
   const seenCount = mastery.size;
+
+  // List every lesson whose prereqs are satisfied. With requires_lesson_ids
+  // empty for foundational lessons, both Salt 101 and Fat 101 unlock from
+  // the start. As cross-branch dependencies land (e.g. l_salt_601 needing
+  // l_fat_101), this naturally hides locked lessons until prereqs clear.
+  const completedLessonIds = new Set<string>(); // wired in Phase 4-min — empty for now
+  const unlockedLessons = content.lessons.filter((l) =>
+    l.requires_lesson_ids.every((id) => completedLessonIds.has(id)),
+  );
 
   return (
     <Screen>
@@ -57,11 +65,11 @@ export default function Index() {
       </View>
 
       <View style={{ paddingBottom: space.lg, gap: space.sm }}>
-        {firstLesson ? (
-          <Link href={`/lesson/${firstLesson.id}`} asChild>
-            <Button label={`Start: ${firstLesson.title}`} size="lg" fullWidth />
+        {unlockedLessons.map((lesson) => (
+          <Link key={lesson.id} href={`/lesson/${lesson.id}`} asChild>
+            <Button label={lesson.title} size="lg" fullWidth />
           </Link>
-        ) : null}
+        ))}
         <Button label="Sign out" variant="secondary" onPress={signOut} fullWidth />
         {__DEV__ ? (
           <Link href="/dev/kitchen-sink" asChild>
