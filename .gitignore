@@ -32,9 +32,9 @@ ios/
 *.pem
 *.key
 
-# Supabase local state
-supabase/.branches
-supabase/.temp
+# Supabase local state (CLI link state, lives wherever `supabase link` was run)
+**/supabase/.branches
+**/supabase/.temp
 
 # OS
 .DS_Store
