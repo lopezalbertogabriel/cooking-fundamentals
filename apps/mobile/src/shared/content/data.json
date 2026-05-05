@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "chapters": [
+    {
+      "id": "ch_salt",
+      "title": "Salt",
+      "description": "What salt actually does to food, and when to add it."
+    }
+  ],
+  "concepts": [
+    {
+      "id": "c_salt_purposes",
+      "title": "Salt does more than make food taste salty",
+      "summary": "Salt enhances flavour by suppressing bitterness, sharpening sweetness, and amplifying aromatic compounds. That's why a pinch in dessert tastes 'right', not salty.",
+      "difficulty": 1
+    },
+    {
+      "id": "c_salt_timing_proteins",
+      "title": "Salt proteins early, or right before — never the in-between",
+      "summary": "Salt pulls moisture from a protein in the first 10–20 minutes. If you cook in that window the surface is wet and won't sear. Salt right before cooking (surface dry) or hours ahead (moisture pulled out, then reabsorbed seasoned).",
+      "difficulty": 2
+    },
+    {
+      "id": "c_salt_diffusion",
+      "title": "Salt moves slowly through food",
+      "summary": "Surface salt only reaches the interior over time. A 1-inch piece of meat is fully seasoned through after roughly 24 hours of salting. An hour gets you mostly surface seasoning.",
+      "difficulty": 2
+    },
+    {
+      "id": "c_salt_kinds",
+      "title": "Different salts have different volumes per measure",
+      "summary": "A teaspoon of Diamond Crystal kosher salt weighs about half as much as a teaspoon of table salt. Recipes assume a specific salt — substituting volume-for-volume can over- or under-season by 2x.",
+      "difficulty": 2
+    },
+    {
+      "id": "c_salt_irreversible",
+      "title": "You can always add more; you can't take it out",
+      "summary": "Once a dish is over-salted, no trick fully fixes it. The 'raw potato' technique only dilutes slightly. The robust path is to add unsalted volume (more stock, more vegetables) or live with it. Salt to taste, gradually.",
+      "difficulty": 1
+    }
+  ],
+  "lessons": [
+    {
+      "id": "l_salt_101",
+      "chapter_id": "ch_salt",
+      "ordinal": 0,
+      "title": "Salt 101 — when and how",
+      "intro": "Salt is the single most important seasoning, and the one most home cooks under-use or apply at the wrong time. This lesson covers what salt actually does, when to add it, and why every salt isn't interchangeable.",
+      "concept_ids": [
+        "c_salt_purposes",
+        "c_salt_timing_proteins",
+        "c_salt_diffusion",
+        "c_salt_kinds",
+        "c_salt_irreversible"
+      ]
+    }
+  ],
+  "quiz_items": [
+    {
+      "id": "q_salt_purposes_bitter",
+      "type": "mcq",
+      "primary_concept_id": "c_salt_purposes",
+      "secondary_concept_ids": [],
+      "stem": "A small amount of salt added to grapefruit makes it taste:",
+      "options": [
+        "Saltier",
+        "Sweeter",
+        "More bitter",
+        "Exactly the same"
+      ],
+      "correct_index": 1,
+      "explanation": "Salt suppresses bitterness more than it amplifies sweetness, so the perceived sweet:bitter balance shifts toward sweet. This is why a pinch of salt in coffee, watermelon, or chocolate desserts tastes 'right'."
+    },
+    {
+      "id": "q_salt_timing_steak_30min",
+      "type": "mcq",
+      "primary_concept_id": "c_salt_timing_proteins",
+      "secondary_concept_ids": [],
+      "stem": "You're cooking a steak in 30 minutes. When should you salt it?",
+      "options": [
+        "Right now — the salt has time to penetrate",
+        "Right before it hits the pan",
+        "Halfway through cooking",
+        "After it rests"
+      ],
+      "correct_index": 1,
+      "explanation": "30 minutes is the worst window. Salt has pulled moisture to the surface but not yet reabsorbed it, so the steak is wet and will steam instead of sear. Salt either right before cooking (surface stays dry enough to brown) or hours/overnight ahead (moisture reabsorbs, seasoned all the way through)."
+    },
+    {
+      "id": "q_salt_timing_chicken_overnight",
+      "type": "mcq",
+      "primary_concept_id": "c_salt_timing_proteins",
+      "secondary_concept_ids": [],
+      "stem": "Salting chicken the night before cooking is called:",
+      "options": [
+        "Marinating",
+        "Brining (specifically, dry brining)",
+        "Curing",
+        "Aging"
+      ],
+      "correct_index": 1,
+      "explanation": "Dry brining: salt draws out moisture, then the moisture reabsorbs carrying the salt deep into the meat. The surface dries out, which sears beautifully. No water needed (unlike a wet brine)."
+    },
+    {
+      "id": "q_salt_diffusion_one_hour",
+      "type": "mcq",
+      "primary_concept_id": "c_salt_diffusion",
+      "secondary_concept_ids": [],
+      "stem": "You salted a 1-inch-thick roast 1 hour before cooking. Roughly how far has the salt penetrated?",
+      "options": [
+        "All the way through",
+        "About halfway",
+        "Mostly the surface (a few millimetres)",
+        "It hasn't started yet"
+      ],
+      "correct_index": 2,
+      "explanation": "Salt diffuses through meat at roughly 1 cm per 24 hours. One hour gets you primarily surface seasoning. For full interior penetration on a 1-inch piece, you want closer to 24 hours."
+    },
+    {
+      "id": "q_salt_diffusion_eggplant",
+      "type": "mcq",
+      "primary_concept_id": "c_salt_diffusion",
+      "secondary_concept_ids": ["c_salt_purposes"],
+      "stem": "Why salt sliced eggplant before cooking?",
+      "options": [
+        "To add flavour deep into the flesh",
+        "To draw out moisture and reduce bitterness",
+        "To preserve it for storage",
+        "To prevent it from sticking to the pan"
+      ],
+      "correct_index": 1,
+      "explanation": "Salt pulls water out of cells via osmosis, taking some bitter compounds with it. The drier flesh also browns better in the pan instead of steaming."
+    },
+    {
+      "id": "q_salt_kinds_substitute",
+      "type": "mcq",
+      "primary_concept_id": "c_salt_kinds",
+      "secondary_concept_ids": [],
+      "stem": "A recipe calls for 1 tsp Diamond Crystal kosher salt, but you only have table salt. You should use:",
+      "options": [
+        "1 tsp — salt is salt",
+        "Less than 1 tsp",
+        "More than 1 tsp",
+        "Two pinches by hand"
+      ],
+      "correct_index": 1,
+      "explanation": "Diamond Crystal flakes are large and airy — about half as dense by volume as table salt. 1 tsp Diamond Crystal ≈ ½ tsp table salt by weight. Always check the salt brand a recipe assumes, or weigh."
+    },
+    {
+      "id": "q_salt_kinds_densest",
+      "type": "mcq",
+      "primary_concept_id": "c_salt_kinds",
+      "secondary_concept_ids": [],
+      "stem": "Which salt packs the most weight into one teaspoon?",
+      "options": [
+        "Maldon flake salt",
+        "Diamond Crystal kosher",
+        "Morton's kosher",
+        "Fine table salt"
+      ],
+      "correct_index": 3,
+      "explanation": "Fine table salt has the smallest, densest crystals and packs tightest. Flake and kosher salts have larger, irregular shapes with air gaps — same volume, much less weight."
+    },
+    {
+      "id": "q_salt_irreversible_oversalted",
+      "type": "mcq",
+      "primary_concept_id": "c_salt_irreversible",
+      "secondary_concept_ids": [],
+      "stem": "Your soup is over-salted. The most reliable fix is:",
+      "options": [
+        "Add a raw potato to absorb the salt",
+        "Add unsalted stock or vegetables to dilute",
+        "Add cream — fat masks salt",
+        "Boil hard to evaporate the salt"
+      ],
+      "correct_index": 1,
+      "explanation": "The potato trick barely works (it absorbs starch-water, not salt selectively). Cream and fat mask perception slightly but don't remove salt. Salt doesn't evaporate. Diluting with more unsalted volume is the only physical fix — and the prevention is to salt gradually and taste."
+    }
+  ]
+}

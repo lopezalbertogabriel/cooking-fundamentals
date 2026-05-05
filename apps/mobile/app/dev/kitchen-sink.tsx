@@ -13,6 +13,7 @@ import { Card } from "@/src/shared/ui/Card";
 import { Screen } from "@/src/shared/ui/Screen";
 import { Text } from "@/src/shared/ui/Text";
 import { colors, motion, radius, space } from "@/src/shared/theme";
+import { content } from "@/src/shared/content";
 
 // Hidden dev-only screen showcasing UI primitives + a Reanimated smoke
 // animation. Reachable from the home screen only when __DEV__ is true.
@@ -72,6 +73,29 @@ export default function KitchenSink() {
           <Button label="Disabled" disabled onPress={() => undefined} />
           <View style={{ height: space.sm }} />
           <Button label="Loading" loading onPress={() => undefined} />
+        </Section>
+
+        <Section title="Content bundle">
+          <Card>
+            <Text variant="body">
+              {content.chapters.length} chapter
+              {content.chapters.length === 1 ? "" : "s"} ·{" "}
+              {content.lessons.length} lesson
+              {content.lessons.length === 1 ? "" : "s"} ·{" "}
+              {content.concepts.length} concepts ·{" "}
+              {content.quizItems.length} quiz items
+            </Text>
+            {content.lessons[0] ? (
+              <Text variant="small" muted style={{ marginTop: space.sm }}>
+                First lesson: {content.lessons[0].title}
+              </Text>
+            ) : null}
+            {content.quizItems[0] ? (
+              <Text variant="small" muted style={{ marginTop: space.xs }}>
+                First quiz item hash: {content.quizItems[0].version_hash}
+              </Text>
+            ) : null}
+          </Card>
         </Section>
 
         <Section title="Animation smoke">

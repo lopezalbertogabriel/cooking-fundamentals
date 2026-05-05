@@ -62,8 +62,8 @@ to Milestone B. If it feels off, fix the loop before adding anything.
 | 1. PR 3 — UI primitives + theme | `2026-04-24-phase-1-prs.md` | 3–4 h | ✅ shipped |
 | 2. PR 4 — Supabase client + env | `2026-04-24-phase-1-prs.md` | 2–3 h | ✅ shipped |
 | 3. PR 5 — email magic-link sign-in | `2026-04-24-phase-1-prs.md` | 3–4 h | ✅ shipped |
-| 4. Phase 2-min: content schema + 1 lesson | new PR | 6–10 h | next |
-| 5. Phase 3-min: lesson player + MCQ + mastery | new PR | 30–40 h | — |
+| 4. Phase 2-min: content schema + 1 lesson | new PR | 6–10 h | ✅ shipped |
+| 5. Phase 3-min: lesson player + MCQ + mastery | new PR | 30–40 h | next |
 | 6. Phase 4-min: skill claim + journal | new PR | 4–6 h | — |
 | 7. **Milestone A demo** — capture a sim screen-recording | — | 1 h | — |
 
