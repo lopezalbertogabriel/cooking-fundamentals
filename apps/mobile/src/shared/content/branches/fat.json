@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "branch_id": "fat",
+  "chapters": [
+    {
+      "id": "ch_fat",
+      "title": "Fat",
+      "description": "How fat carries flavor, transfers heat, shapes texture, and changes how food feels."
+    }
+  ],
+  "concepts": [
+    {
+      "id": "c_fat_carries_aroma",
+      "title": "Fat carries aroma and changes mouthfeel",
+      "summary": "Many aroma compounds dissolve better in fat than in water, so fat spreads flavor through a dish and keeps it lingering. It also coats the mouth, making food feel richer, smoother, and less sharp.",
+      "difficulty": 1
+    },
+    {
+      "id": "c_fat_heat_transfer",
+      "title": "Fat helps heat reach food evenly",
+      "summary": "A thin layer of fat fills tiny gaps between food and pan, so heat transfers more evenly than through dry air pockets. That is why enough oil improves browning and reduces sticking in a sauté pan.",
+      "difficulty": 1
+    },
+    {
+      "id": "c_fat_mutes_sharpness",
+      "title": "Fat rounds sharp flavors instead of erasing them",
+      "summary": "Fat coats the mouth and slows how quickly sharp flavors hit. It can make acid, bitterness, and chile feel softer, but it does not remove them; a greasy dish can still be under-salted, too sour, or too bitter.",
+      "difficulty": 1
+    },
+    {
+      "id": "c_fat_smoke_point",
+      "title": "Past its smoke point, fat tastes worse",
+      "summary": "Smoke point is when fat starts breaking down and smoking. Butter smokes low because its milk solids burn; many refined oils handle higher heat. If the oil is smoking hard before food goes in, it is too hot.",
+      "difficulty": 2
+    },
+    {
+      "id": "c_fat_cooking_vs_finishing",
+      "title": "Cooking fats and finishing fats do different jobs",
+      "summary": "Cooking fat must handle heat and coat the pan. Finishing fat is added after cooking for aroma, texture, and shine. Expensive olive oil, toasted sesame oil, and flaky butter often pay off more at the end than in the pan.",
+      "difficulty": 1
+    }
+  ],
+  "lessons": [
+    {
+      "id": "l_fat_101",
+      "chapter_id": "ch_fat",
+      "ordinal": 0,
+      "title": "Fat 101 — flavor, heat, and texture",
+      "intro": "Fat is not just richness. It carries aromas, helps heat move from pan to food, changes texture, and decides whether a dish feels sharp, dry, greasy, or rounded. This lesson gives you the basic rules for using fat on purpose.",
+      "concept_ids": [
+        "c_fat_carries_aroma",
+        "c_fat_heat_transfer",
+        "c_fat_mutes_sharpness",
+        "c_fat_smoke_point",
+        "c_fat_cooking_vs_finishing"
+      ],
+      "requires_lesson_ids": []
+    }
+  ],
+  "quiz_items": [
+    {
+      "id": "q_fat_carries_aroma_why_richer",
+      "type": "mcq",
+      "primary_concept_id": "c_fat_carries_aroma",
+      "secondary_concept_ids": [],
+      "stem": "Why can a small amount of butter make vegetables taste more rounded?",
+      "options": [
+        "Fat carries aroma compounds and coats the mouth",
+        "Fat makes food saltier",
+        "Fat turns vegetables into sugar",
+        "Fat removes bitterness permanently"
+      ],
+      "correct_index": 0,
+      "explanation": "Fat dissolves and spreads many aroma compounds better than water, so flavors linger. It also coats the mouth, which makes sharp or lean food feel smoother and richer."
+    },
+    {
+      "id": "q_fat_carries_aroma_water_vs_fat",
+      "type": "mcq",
+      "primary_concept_id": "c_fat_carries_aroma",
+      "secondary_concept_ids": [],
+      "stem": "A garlic oil tastes strongly of garlic because:",
+      "options": [
+        "Oil destroys garlic's harshness",
+        "Garlic aromas dissolve and spread through the fat",
+        "Oil makes garlic saltier",
+        "Fat turns garlic into an acid"
+      ],
+      "correct_index": 1,
+      "explanation": "Many garlic aroma compounds dissolve well in fat, so the oil carries them through the dish. This is different from salt or acid changing taste directly."
+    },
+    {
+      "id": "q_fat_heat_transfer_pan_gaps",
+      "type": "mcq",
+      "primary_concept_id": "c_fat_heat_transfer",
+      "secondary_concept_ids": [],
+      "stem": "Why does a thin layer of oil help food brown in a pan?",
+      "options": [
+        "It lowers the pan temperature",
+        "It fills gaps and transfers heat more evenly",
+        "It adds water for steaming",
+        "It prevents all moisture from leaving the food"
+      ],
+      "correct_index": 1,
+      "explanation": "Oil fills tiny air gaps between food and pan, improving contact and heat transfer. Better contact means better browning; water would push the food toward steaming instead."
+    },
+    {
+      "id": "q_fat_mutes_sharpness_chile",
+      "type": "mcq",
+      "primary_concept_id": "c_fat_mutes_sharpness",
+      "secondary_concept_ids": [],
+      "stem": "Why can sour cream make spicy food feel less aggressive?",
+      "options": [
+        "Fat coats the mouth and softens the hit",
+        "Fat destroys all capsaicin instantly",
+        "Fat turns chile into sugar",
+        "Fat removes the salt from the dish"
+      ],
+      "correct_index": 0,
+      "explanation": "Fat changes how sharp flavors feel by coating the mouth and slowing the hit. It softens chile or acid, but it does not erase them or fix seasoning by itself."
+    },
+    {
+      "id": "q_fat_mutes_sharpness_greasy_flat",
+      "type": "mcq",
+      "primary_concept_id": "c_fat_mutes_sharpness",
+      "secondary_concept_ids": [
+        "c_fat_carries_aroma"
+      ],
+      "stem": "A dish tastes greasy and flat. What is the best diagnosis?",
+      "options": [
+        "It always needs more oil",
+        "Fat can round flavor, but it may still need salt or acid",
+        "Fat has removed all aromas",
+        "Greasy food cannot be fixed"
+      ],
+      "correct_index": 1,
+      "explanation": "Fat can make food feel rounder, but it does not replace salt or acid. Greasy and flat usually means the balance is wrong, not that the dish needs even more fat."
+    },
+    {
+      "id": "q_fat_smoke_point_butter",
+      "type": "mcq",
+      "primary_concept_id": "c_fat_smoke_point",
+      "secondary_concept_ids": [],
+      "stem": "Why does butter burn sooner than many refined oils?",
+      "options": [
+        "Butter contains milk solids that brown and burn",
+        "Butter has no fat in it",
+        "Butter is always hotter than oil",
+        "Butter contains more salt than oil"
+      ],
+      "correct_index": 0,
+      "explanation": "Butter is not pure fat; its milk solids brown and then burn at relatively low temperatures. Mixing butter with oil does not stop those solids from burning."
+    },
+    {
+      "id": "q_fat_smoke_point_hard_smoke",
+      "type": "mcq",
+      "primary_concept_id": "c_fat_smoke_point",
+      "secondary_concept_ids": [],
+      "stem": "Your oil is smoking hard before the food goes in. What should you do?",
+      "options": [
+        "Add food immediately because smoke means perfect searing",
+        "Lower the heat or restart with fresh oil if it smells acrid",
+        "Add water to cool the oil safely",
+        "Add butter to raise the smoke point"
+      ],
+      "correct_index": 1,
+      "explanation": "Hard smoking means the fat is breaking down and can taste acrid. Lower the heat, and if the oil smells harsh, wipe it out and restart rather than adding butter or water."
+    },
+    {
+      "id": "q_fat_cooking_vs_finishing_sesame",
+      "type": "mcq",
+      "primary_concept_id": "c_fat_cooking_vs_finishing",
+      "secondary_concept_ids": [],
+      "stem": "When does a strongly aromatic oil like toasted sesame oil usually pay off most?",
+      "options": [
+        "Only before preheating the pan",
+        "At the end, where its aroma stays noticeable",
+        "After it has smoked for a minute",
+        "Only when mixed with water"
+      ],
+      "correct_index": 1,
+      "explanation": "Finishing fats are added after cooking so their aroma and texture stay clear. Heating a strongly aromatic oil hard can dull or damage the flavors you paid for."
+    }
+  ]
+}

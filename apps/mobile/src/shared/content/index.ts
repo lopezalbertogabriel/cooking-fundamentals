@@ -1,3 +1,4 @@
+import fatBranch from "./branches/fat.json";
 import saltBranch from "./branches/salt.json";
 // New branches: import here as branch JSON files are added.
 // Each must follow BranchFileSchema (validated below).
@@ -15,7 +16,7 @@ import {
 // All branch files participate in the merge. Adding a new branch is
 // (1) drop a `<branch>.json` in branches/, (2) import it above,
 // (3) add it to this list. Metro bundles every branch file statically.
-const BRANCH_FILES: unknown[] = [saltBranch];
+const BRANCH_FILES: unknown[] = [saltBranch, fatBranch];
 
 // 1. Per-file validation — each branch file's schema is checked in
 //    isolation so a bad file fails with the path scoped to that file.
