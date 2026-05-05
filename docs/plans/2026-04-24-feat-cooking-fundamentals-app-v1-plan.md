@@ -29,6 +29,22 @@ origin: docs/brainstorms/2026-04-24-cooking-fundamentals-app-brainstorm.md
 - Streak "day" must be computed with the user's stored timezone, not `NOW()`. Server logic needs `AT TIME ZONE`.
 - RevenueCat webhook must verify the `Authorization` header shared secret **and** enforce replay protection via `event.id` de-dup.
 
+## Amendments
+
+Post-write changes. Body sections below remain as originally planned;
+read this section first to see what's been revised.
+
+- **2026-05-06 — skill claim + journal dropped from v1.** After
+  building and playing the core loop end-to-end, the skill-claim
+  mechanic felt bolt-on rather than core. The IRL-bridge intent
+  survives in a much lighter form, parked under Future Considerations
+  ("Past-lessons index with 'tried IRL' markers"). v1 ships without a
+  `skill` / `skill_requirement` / `skill_claim` schema. References to
+  these in Phase 4-min, the data model, the system-wide impact
+  section, and acceptance criteria below are now historical. Phase
+  4-min in the milestone-A plan is dropped; step 7 (demo recording)
+  is now the immediate next step after step 5c-slim.
+
 ## Overview
 
 Ship the first version of a native mobile cooking-skills learning app ("Duolingo
@@ -940,6 +956,16 @@ cohort so we can learn what predicts conversion and retention.
   platform-specific code in adapters.
 - **LLM short-answer grading, voice, drag-to-match:** hold until usage
   data demands them.
+- **Past-lessons index with "tried IRL" markers (v2):** lighter
+  replacement for the original skill-claim/journal mechanic, which
+  felt bolt-on once the core loop was tested. The user browses
+  completed lessons (the index doubles as a review surface for old
+  theory cards) and toggles a single "tried IRL" marker per lesson.
+  No rating, no reflection note, no separate Skill entity. New
+  table: `user_lesson_state(user_id, lesson_id, completed_at,
+  tried_irl_at)`, composite PK, RLS by `user_id = auth.uid()`.
+  Trigger to formalise: friends-beta users asking "where do I see
+  what I've already learned?" or "can I mark what I've cooked?".
 - **Cooking knowledge tool (v2/v3):** an in-app, fast-access reference
   layer that surfaces the user's unlocked concepts and skills against
   what they're about to cook. Framed as a personalized cheat sheet that
