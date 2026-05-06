@@ -8,6 +8,43 @@ origin: docs/brainstorms/2026-05-06-a6-leveled-mastery-brainstorm.md
 
 # A.6 — Leveled Mastery + Review Tab
 
+## Enhancement Summary
+
+- **Deepened on:** 2026-05-06
+- **Sections enhanced:** Schema, Mastery rule, App-launch recompute,
+  Review selection, Migration SQL, One-time migration transaction.
+- **Approach:** rather than sprawling reviewer-agent coverage on a
+  greenfield project, added concrete copy-paste-ready snippets at
+  the highest-risk surfaces so each phase's PR has an explicit
+  starting point. Original content preserved; insights inline.
+
+### Key improvements
+
+1. Full Zod schema additions with the `item.level ≤ each referenced
+   concept's required_mastery_level` cross-validator (the
+   secondary-concept gap from spec-flow).
+2. Rewritten `applyAttempt` — clean one-correct-at-level rule, no
+   distinct-items vestige.
+3. Concrete `recomputeMastery()` function — runs at app launch,
+   idempotent, handles author-side level changes lazily.
+4. Concrete review-selection algorithm — Duolingo-style
+   front-load-easy-win + group-by-concept patterns from research.
+5. SQL migration for `review_log.quiz_item_level`.
+6. Transactional one-time migration RPC — clears mastery, runs
+   recompute, sets the migration flag in a single transaction.
+
+### Notes worth surfacing
+
+- The cross-validator is the most important single addition.
+  Without it, an L5 question on an L2-capped secondary concept could
+  master that concept invalidly.
+- `recomputeMastery` runs on cold start AND on `content_bundle_hash`
+  change. The hash change trigger is what handles authors lowering
+  `required_mastery_level` retroactively.
+- Migration transaction is the place a partial failure could orphan
+  state. Wrapped in a single Postgres transaction; flag only set on
+  success; retry-safe.
+
 ## Overview
 
 Redesign of the learning loop to split *first exposure* from *mastery
@@ -81,6 +118,96 @@ implementation choices on every gap surfaced by spec-flow analysis:
   attempt time. Historical truth: never re-derived from current
   bundle (per spec-flow gap #1).
 
+#### Research insights — concrete schema with cross-validator
+
+The cross-validator is the most important addition: prevents an L5
+item that mentions a secondary concept (capped at L2) from
+accidentally mastering it.
+
+```ts
+// apps/mobile/src/shared/content/schema.ts
+
+const Level = z.number().int().min(1).max(5);
+
+const ConceptSchema = z.object({
+  id: ConceptId,
+  title: z.string().min(1),
+  summary: z.string().min(1),
+  difficulty: z.number().int().min(1).max(5),
+  required_mastery_level: Level.default(1),
+});
+
+const McqItemSchema = z.object({
+  id: QuizItemId,
+  type: z.literal("mcq"),
+  level: Level,                          // NEW — required, no default
+  primary_concept_id: ConceptId,
+  secondary_concept_ids: z.array(ConceptId).default([]),
+  stem: z.string().min(1),
+  options: z.array(z.string().min(1)).length(4),
+  correct_index: z.number().int().min(0).max(3),
+  explanation: z.string().min(1),
+});
+
+// Top-level cross-validator: runs after BranchFileSchema parse,
+// during the global-bundle pass. Lives in the loader, not the schema,
+// because it needs the merged concept set (cross-branch references).
+export function validateLevelCaps(
+  concepts: Concept[],
+  items: QuizItem[],
+): string[] {
+  const capByConcept = new Map(
+    concepts.map((c) => [c.id, c.required_mastery_level]),
+  );
+  const errors: string[] = [];
+  for (const item of items) {
+    const referenced = [item.primary_concept_id, ...item.secondary_concept_ids];
+    for (const cid of referenced) {
+      const cap = capByConcept.get(cid);
+      if (cap === undefined) continue;   // covered by separate cross-ref
+      if (item.level > cap) {
+        errors.push(
+          `Item ${item.id} (level=${item.level}) references concept ` +
+            `${cid} (required_mastery_level=${cap}). Items can't exceed ` +
+            `any referenced concept's cap.`,
+        );
+      }
+    }
+  }
+  return errors;
+}
+
+// Per-concept invariants — surfaces during validate-content.ts
+export function validateConceptInvariants(
+  concepts: Concept[],
+  items: QuizItem[],
+): string[] {
+  const itemsByConcept = new Map<string, QuizItem[]>();
+  for (const item of items) {
+    const list = itemsByConcept.get(item.primary_concept_id) ?? [];
+    list.push(item);
+    itemsByConcept.set(item.primary_concept_id, list);
+  }
+  const errors: string[] = [];
+  for (const c of concepts) {
+    const concItems = itemsByConcept.get(c.id) ?? [];
+    if (!concItems.some((i) => i.level === 1)) {
+      errors.push(`Concept ${c.id}: no L1 item — lesson play has nothing to surface`);
+    }
+    if (
+      c.required_mastery_level >= 3 &&
+      !concItems.some((i) => i.level === c.required_mastery_level)
+    ) {
+      errors.push(
+        `Concept ${c.id}: required_mastery_level=${c.required_mastery_level} ` +
+          `but no item exists at exactly that level. Mastery would be unreachable.`,
+      );
+    }
+  }
+  return errors;
+}
+```
+
 ### Mastery rule (engine-side)
 
 - `applyAttempt(prev, args)` simplifies dramatically. If `args.correct
@@ -95,6 +222,115 @@ implementation choices on every gap surfaced by spec-flow analysis:
   concept.required_mastery_level` exists. If yes, ensure
   `mastered_at` is set; if no, ensure it's null. Idempotent;
   handles author-side `required_mastery_level` adjustments lazily.
+
+#### Research insights — `applyAttempt` rewritten
+
+The new rule is materially simpler than A.5 round 2's distinct-items
+version. `correct_streak` and friends remain in state for UI
+feedback ("3 in a row — keep going") but no longer drive mastery.
+
+```ts
+// apps/mobile/src/features/learning/mastery.ts
+
+export type ApplyAttemptArgs = {
+  correct: boolean;
+  submittedAt: string;
+  /** The level of the quiz item answered. */
+  level: number;
+  /** The required_mastery_level of THIS concept (caller's responsibility). */
+  requiredMasteryLevel: number;
+};
+
+export function applyAttempt(
+  prev: MasteryFields | null,
+  args: ApplyAttemptArgs,
+): MasteryFields {
+  const start = prev ?? INITIAL_MASTERY;
+  const meets = args.correct && args.level >= args.requiredMasteryLevel;
+
+  if (args.correct) {
+    return {
+      correct_streak: start.correct_streak + 1,
+      total_seen: start.total_seen + 1,
+      total_correct: start.total_correct + 1,
+      last_seen_at: args.submittedAt,
+      // Mastery only flips null → set; once set, holds until decay.
+      mastered_at: start.mastered_at ?? (meets ? args.submittedAt : null),
+      needs_review: false,
+    };
+  }
+  // Wrong answer: streak resets for UI; mastery untouched (no revocation).
+  return {
+    correct_streak: 0,
+    total_seen: start.total_seen + 1,
+    total_correct: start.total_correct,
+    last_seen_at: args.submittedAt,
+    mastered_at: start.mastered_at,        // KEEP — only decay revokes
+    needs_review: start.needs_review,
+  };
+}
+```
+
+#### Research insights — `recomputeMastery()` at app launch
+
+Idempotent, runs once per cold start, also on `content_bundle_hash`
+change. Critical for the "author lowered the cap" path.
+
+```ts
+// apps/mobile/src/features/learning/recompute.ts
+
+export async function recomputeMastery(): Promise<void> {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return;
+
+  // For every concept the user has any review_log row for:
+  // does any (correct, level >= required_mastery_level) row exist?
+  // Set mastered_at to the EARLIEST qualifying timestamp (preserves
+  // historical "first crossed" semantic).
+  const { data: states } = await supabase
+    .from("user_concept_state")
+    .select("concept_id, mastered_at")
+    .eq("user_id", user.id);
+
+  for (const row of states ?? []) {
+    const concept = content.conceptById(row.concept_id);
+    if (!concept) continue;                 // orphaned — content removed
+
+    const { data: qualifying } = await supabase
+      .from("review_log")
+      .select("submitted_at")
+      .eq("user_id", user.id)
+      .eq("concept_id", row.concept_id)
+      .eq("correct", true)
+      .gte("quiz_item_level", concept.required_mastery_level)
+      .order("submitted_at", { ascending: true })
+      .limit(1);
+
+    const earliest = qualifying?.[0]?.submitted_at ?? null;
+
+    // Only write when state needs to change.
+    if (earliest !== row.mastered_at) {
+      await supabase
+        .from("user_concept_state")
+        .update({ mastered_at: earliest })
+        .eq("user_id", user.id)
+        .eq("concept_id", row.concept_id);
+    }
+  }
+}
+```
+
+Trigger placement (in `app/_layout.tsx` once auth resolves):
+
+```ts
+useEffect(() => {
+  if (!session?.user) return;
+  // Cheap; ~50 concepts in v1 content. Push to background later if needed.
+  void recomputeMastery().catch((err) =>
+    console.error("[recompute] failed:", err),
+  );
+}, [session?.user?.id]);
+```
 
 ### Lesson semantics shift
 
@@ -138,6 +374,109 @@ New `/review` route, persistent bottom-tab entry. Selection algorithm:
    seen set).
 6. Pin to `content_version_hash` at session start (per spec-flow gap
    #6) — content updates take effect on next session.
+
+#### Research insights — selection algorithm
+
+```ts
+// apps/mobile/src/features/learning/reviewSelection.ts
+
+export type ReviewSession = {
+  items: HashedQuizItem[];
+  bundleHashAtStart: string;             // pin for mid-session safety
+};
+
+export async function buildReviewSession(): Promise<ReviewSession> {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { items: [], bundleHashAtStart: content.bundleHash };
+
+  // 1. Started-but-unmastered concepts.
+  const { data: states } = await supabase
+    .from("user_concept_state")
+    .select("concept_id, last_seen_at, mastered_at")
+    .eq("user_id", user.id)
+    .is("mastered_at", null);
+
+  // 2. Per concept, gather candidate items.
+  const candidates: Array<{
+    item: HashedQuizItem;
+    concept_id: string;
+    last_seen: string | null;
+    one_from_mastery: boolean;
+  }> = [];
+
+  for (const state of states ?? []) {
+    const concept = content.conceptById(state.concept_id);
+    if (!concept) continue;
+
+    // Items at or above the concept's required level.
+    const eligible = content
+      .quizItemsForConcept(concept.id)
+      .filter((q) => q.level >= concept.required_mastery_level);
+
+    if (eligible.length === 0) continue;  // sparse content
+
+    // "One from mastery" = the user has answered no item at the
+    // required level correctly yet. With the one-correct rule, ANY
+    // correct answer in `eligible` would master the concept.
+    const oneFromMastery = true;          // (always true under v1's one-correct rule)
+
+    for (const item of eligible) {
+      candidates.push({
+        item,
+        concept_id: concept.id,
+        last_seen: state.last_seen_at,
+        one_from_mastery: oneFromMastery,
+      });
+    }
+  }
+
+  // 3. Sort: front-load one-from-mastery items, then by oldest
+  //    last_seen_at. Group by concept (2–3 consecutive).
+  const sorted = sortReviewCandidates(candidates);
+
+  // 4. Cap at 10. Skip seen-this-session items (caller maintains).
+  const items = sorted.slice(0, 10).map((c) => c.item);
+
+  return { items, bundleHashAtStart: content.bundleHash };
+}
+
+function sortReviewCandidates<T extends {
+  concept_id: string;
+  last_seen: string | null;
+  one_from_mastery: boolean;
+}>(candidates: T[]): T[] {
+  // Stable group-by-concept while preserving an oldest-first order
+  // within each concept. Front-load one-from-mastery concepts.
+  const byConcept = new Map<string, T[]>();
+  for (const c of candidates) {
+    const list = byConcept.get(c.concept_id) ?? [];
+    list.push(c);
+    byConcept.set(c.concept_id, list);
+  }
+  // Sort items within each concept by oldest last_seen first.
+  for (const list of byConcept.values()) {
+    list.sort((a, b) => (a.last_seen ?? "") .localeCompare(b.last_seen ?? ""));
+  }
+  // Sort concept groups: one-from-mastery first, then by oldest
+  // last_seen of any item in the group.
+  const groups = Array.from(byConcept.values()).sort((a, b) => {
+    if (a[0].one_from_mastery !== b[0].one_from_mastery) {
+      return a[0].one_from_mastery ? -1 : 1;
+    }
+    return (a[0].last_seen ?? "").localeCompare(b[0].last_seen ?? "");
+  });
+  // Take 2–3 items from each group before moving to the next.
+  const out: T[] = [];
+  let i = 0;
+  while (out.length < 10 && groups.some((g) => g.length > 0)) {
+    const group = groups[i % groups.length];
+    const take = group.splice(0, Math.min(3, 10 - out.length));
+    out.push(...take);
+    i++;
+  }
+  return out;
+}
+```
 
 Session structure (per Duolingo / Practice Hub research):
 
@@ -218,6 +557,123 @@ real `emit()` calls when PostHog lands. Events:
 2. **Migration** — `supabase/migrations/<ts>_review_log_quiz_item_level.sql`
    - Add `quiz_item_level: int` column to `review_log` (default 1
      for backfill; new rows always include it)
+
+#### Research insights — migration SQL
+
+```sql
+-- supabase/migrations/<ts>_review_log_quiz_item_level.sql
+
+-- Denormalises the level of the answered item onto every review_log
+-- row at write time. Historical truth: never recomputed from the
+-- current bundle. Backfilled with 1 (current content is all
+-- effectively L1; recompute will use this on first launch).
+
+alter table public.review_log
+  add column quiz_item_level integer not null default 1
+    check (quiz_item_level between 1 and 5);
+
+-- Drop the default after backfill — new inserts must specify level.
+alter table public.review_log
+  alter column quiz_item_level drop default;
+
+-- Index supports the recompute query
+-- (user_id, concept_id, correct=true, level >= N).
+create index review_log_recompute_idx
+  on public.review_log (user_id, concept_id, quiz_item_level)
+  where correct = true;
+```
+
+#### Research insights — one-time migration RPC
+
+The clear-and-recompute pass on first post-A.6 launch must be
+atomic — partial failure between "clear" and "recompute" leaves
+users with no mastery and no recompute. Wrap in a single Postgres
+transaction via an RPC.
+
+```sql
+-- supabase/migrations/<ts>_a6_migration_rpc.sql
+
+-- Adds the migration flag to profiles.
+alter table public.profiles
+  add column migration_a6_completed_at timestamptz;
+
+-- Single transactional RPC: clear all mastery for the caller, then
+-- recompute against the new rule (correct AND level >= caller's
+-- supplied required_mastery_level mapping).
+--
+-- Mapping is supplied by the client (it has the bundle); SQL alone
+-- can't know required_mastery_level since content lives in JSON.
+create or replace function public.migrate_a6_for_user(
+  required_levels jsonb  -- { "c_salt_purposes": 1, "c_salt_diffusion": 3, ... }
+) returns void
+language plpgsql
+security invoker
+as $$
+begin
+  -- 1. Clear all mastered_at for this user.
+  update public.user_concept_state
+     set mastered_at = null,
+         needs_review = false
+   where user_id = auth.uid();
+
+  -- 2. Recompute: for each concept the user has ever seen, set
+  --    mastered_at to the earliest correct answer at level >=
+  --    required_levels->concept_id.
+  with qualifying as (
+    select rl.concept_id, min(rl.submitted_at) as earliest
+      from public.review_log rl
+     where rl.user_id = auth.uid()
+       and rl.correct = true
+       and rl.quiz_item_level >= (
+             (required_levels ->> rl.concept_id)::int
+           )
+     group by rl.concept_id
+  )
+  update public.user_concept_state ucs
+     set mastered_at = q.earliest
+    from qualifying q
+   where ucs.user_id = auth.uid()
+     and ucs.concept_id = q.concept_id;
+
+  -- 3. Set the migration flag.
+  update public.profiles
+     set migration_a6_completed_at = now()
+   where id = auth.uid();
+end;
+$$;
+```
+
+Client side, called once on first launch when the flag is unset:
+
+```ts
+async function runA6MigrationIfNeeded() {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return;
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("migration_a6_completed_at")
+    .eq("id", user.id)
+    .single();
+  if (profile?.migration_a6_completed_at) return;
+
+  // Build the level mapping from the current content bundle.
+  const required_levels = Object.fromEntries(
+    content.concepts.map((c) => [c.id, c.required_mastery_level]),
+  );
+
+  const { error } = await supabase.rpc("migrate_a6_for_user", {
+    required_levels,
+  });
+  if (error) {
+    console.error("[migrate_a6] failed:", error);
+    return; // Will retry on next launch.
+  }
+
+  // Show one-time migration message UI (separate state in app).
+  showA6MigrationModal();
+}
+```
 3. **Mastery engine** (`mastery.ts`)
    - Drop distinct-items computation; replace with one-correct-at-level
    - Keep `correct_streak` for UI feedback (no longer drives mastery)
