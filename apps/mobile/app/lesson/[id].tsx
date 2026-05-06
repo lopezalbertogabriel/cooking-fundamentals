@@ -10,6 +10,7 @@ import { Text } from "@/src/shared/ui/Text";
 import { colors, space } from "@/src/shared/theme";
 import { content, type Concept, type HashedQuizItem } from "@/src/shared/content";
 import { MCQ } from "@/src/features/lesson/MCQ";
+import { recordLessonCompletion } from "@/src/features/learning/completion";
 import type { MasteryFields } from "@/src/features/learning/mastery";
 import { shuffle } from "@/src/features/learning/shuffle";
 import { submitAttempt } from "@/src/features/learning/submit";
@@ -169,6 +170,9 @@ export default function LessonPlayer() {
       setPhase({ kind: "quiz", index: currentIndex + 1 });
     } else {
       setPhase({ kind: "complete" });
+      // Fire-and-forget completion record. Idempotent via composite-PK
+      // upsert so replays never write duplicates.
+      void recordLessonCompletion(lesson.id);
     }
   };
 
