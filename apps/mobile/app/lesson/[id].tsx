@@ -1,6 +1,7 @@
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
+import Animated, { FadeIn, FadeInDown, SlideInRight } from "react-native-reanimated";
 
 import { Button } from "@/src/shared/ui/Button";
 import { Card } from "@/src/shared/ui/Card";
@@ -182,7 +183,7 @@ export default function LessonPlayer() {
       <Stack.Screen options={{ title: lesson.title, headerBackTitle: "" }} />
       <Screen scroll>
         {phase.kind === "intro" && allMastered ? (
-          <View style={{ gap: space.lg }}>
+          <Animated.View entering={FadeIn.duration(300)} style={{ gap: space.lg }}>
             <Text variant="h2">{lesson.title}</Text>
             <Card bordered={false} style={{ backgroundColor: "#ecfdf5" }}>
               <Text variant="title" style={{ color: colors.success }}>
@@ -200,11 +201,11 @@ export default function LessonPlayer() {
               fullWidth
               onPress={() => router.replace("/")}
             />
-          </View>
+          </Animated.View>
         ) : null}
 
         {phase.kind === "intro" && !allMastered ? (
-          <View style={{ gap: space.lg }}>
+          <Animated.View entering={FadeIn.duration(300)} style={{ gap: space.lg }}>
             <Text variant="h2">{lesson.title}</Text>
             <Text variant="body">{lesson.intro}</Text>
             <Text variant="small" muted>
@@ -220,11 +221,15 @@ export default function LessonPlayer() {
               fullWidth
               onPress={() => setPhase({ kind: "theory", index: 0 })}
             />
-          </View>
+          </Animated.View>
         ) : null}
 
         {phase.kind === "theory" && plan.concepts[phase.index] ? (
-          <View style={{ gap: space.lg }}>
+          <Animated.View
+            key={`theory-${phase.index}`}
+            entering={SlideInRight.duration(280)}
+            style={{ gap: space.lg }}
+          >
             <Text variant="small" muted>
               Idea {phase.index + 1} of {plan.concepts.length}
             </Text>
@@ -242,11 +247,15 @@ export default function LessonPlayer() {
                 }
               }}
             />
-          </View>
+          </Animated.View>
         ) : null}
 
         {phase.kind === "quiz" && plan.items[phase.index] ? (
-          <View style={{ gap: space.lg }}>
+          <Animated.View
+            key={`quiz-${phase.index}`}
+            entering={SlideInRight.duration(280)}
+            style={{ gap: space.lg }}
+          >
             <Text variant="small" muted>
               Question {phase.index + 1} of {plan.items.length}
             </Text>
@@ -259,54 +268,65 @@ export default function LessonPlayer() {
               }
               onContinue={() => advanceQuiz(phase.index)}
             />
-          </View>
+          </Animated.View>
         ) : null}
 
         {phase.kind === "complete" ? (
           <View style={{ gap: space.lg }}>
-            <Text variant="h2">Lesson complete</Text>
-            <Card>
-              <Text variant="title">
-                {correctCount} / {totalCount} correct
-              </Text>
-              <Text variant="body" muted style={{ marginTop: space.xs }}>
-                {correctCount === totalCount
-                  ? "Perfect run."
-                  : correctCount >= Math.ceil(totalCount * 0.7)
-                    ? "Solid. Keep going."
-                    : "Worth another pass — the explanations have you covered."}
-              </Text>
-            </Card>
+            <Animated.View entering={FadeInDown.duration(400)}>
+              <Text variant="h2">Lesson complete</Text>
+            </Animated.View>
+            <Animated.View entering={FadeInDown.duration(400).delay(120)}>
+              <Card>
+                <Text variant="title">
+                  {correctCount} / {totalCount} correct
+                </Text>
+                <Text variant="body" muted style={{ marginTop: space.xs }}>
+                  {correctCount === totalCount
+                    ? "Perfect run."
+                    : correctCount >= Math.ceil(totalCount * 0.7)
+                      ? "Solid. Keep going."
+                      : "Worth another pass — the explanations have you covered."}
+                </Text>
+              </Card>
+            </Animated.View>
 
             <View style={{ gap: space.sm }}>
-              <Text variant="title">What you’ve mastered</Text>
-              {plan.concepts.map((c) => {
+              <Animated.View entering={FadeInDown.duration(400).delay(240)}>
+                <Text variant="title">What you’ve mastered</Text>
+              </Animated.View>
+              {plan.concepts.map((c, idx) => {
                 const state = masteryByConcept.get(c.id);
                 const mastered = state?.mastered_at !== null && state?.mastered_at !== undefined;
                 const streak = state?.correct_streak ?? 0;
                 return (
-                  <Card key={c.id}>
-                    <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: space.md }}>
-                      <View style={{ flex: 1 }}>
-                        <Text variant="body" weight="600">
-                          {c.title}
-                        </Text>
-                        <Text variant="small" muted style={{ marginTop: 2 }}>
-                          {mastered
-                            ? "Mastered"
-                            : streak > 0
-                              ? `Streak ${streak} — keep going`
-                              : "Not yet mastered"}
+                  <Animated.View
+                    key={c.id}
+                    entering={FadeInDown.duration(380).delay(320 + idx * 90)}
+                  >
+                    <Card>
+                      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: space.md }}>
+                        <View style={{ flex: 1 }}>
+                          <Text variant="body" weight="600">
+                            {c.title}
+                          </Text>
+                          <Text variant="small" muted style={{ marginTop: 2 }}>
+                            {mastered
+                              ? "Mastered"
+                              : streak > 0
+                                ? `Streak ${streak} — keep going`
+                                : "Not yet mastered"}
+                          </Text>
+                        </View>
+                        <Text
+                          variant="title"
+                          style={{ color: mastered ? colors.success : colors.fgMuted }}
+                        >
+                          {mastered ? "✓" : "·"}
                         </Text>
                       </View>
-                      <Text
-                        variant="title"
-                        style={{ color: mastered ? colors.success : colors.fgMuted }}
-                      >
-                        {mastered ? "✓" : "·"}
-                      </Text>
-                    </View>
-                  </Card>
+                    </Card>
+                  </Animated.View>
                 );
               })}
             </View>

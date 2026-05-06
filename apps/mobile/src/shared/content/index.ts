@@ -1,3 +1,4 @@
+import acidBranch from "./branches/acid.json";
 import fatBranch from "./branches/fat.json";
 import saltBranch from "./branches/salt.json";
 // New branches: import here as branch JSON files are added.
@@ -16,7 +17,7 @@ import {
 // All branch files participate in the merge. Adding a new branch is
 // (1) drop a `<branch>.json` in branches/, (2) import it above,
 // (3) add it to this list. Metro bundles every branch file statically.
-const BRANCH_FILES: unknown[] = [saltBranch, fatBranch];
+const BRANCH_FILES: unknown[] = [saltBranch, fatBranch, acidBranch];
 
 // 1. Per-file validation — each branch file's schema is checked in
 //    isolation so a bad file fails with the path scoped to that file.
@@ -140,7 +141,34 @@ for (const q of quizItems) {
   }
 }
 
+// Branch summaries — display metadata + grouped lessons + the union of
+// concept_ids referenced by this branch's lessons. The home branch grid
+// reads from here; per-branch screens (post-Milestone-A) will too.
+export type BranchSummary = {
+  branch_id: BranchId;
+  title: string;
+  description: string;
+  lessons: Lesson[];
+  concept_ids: string[]; // unique, in insertion order
+};
+
+const branches: BranchSummary[] = validatedBranches.map((b) => {
+  const branchLessons = bundle.lessons.filter((l) => l.branch_id === b.branch_id);
+  const conceptIdSet = new Set<string>();
+  for (const l of branchLessons) {
+    for (const cid of l.concept_ids) conceptIdSet.add(cid);
+  }
+  return {
+    branch_id: b.branch_id,
+    title: b.title,
+    description: b.description,
+    lessons: branchLessons,
+    concept_ids: Array.from(conceptIdSet),
+  };
+});
+
 export const content = {
+  branches,
   chapters: bundle.chapters,
   concepts,
   lessons: bundle.lessons,
@@ -151,6 +179,8 @@ export const content = {
     quizItemsByConcept.get(id) ?? [],
   lessonById: (id: string): Lesson | undefined =>
     bundle.lessons.find((l) => l.id === id),
+  branchById: (id: BranchId): BranchSummary | undefined =>
+    branches.find((b) => b.branch_id === id),
 };
 
 export type { BranchId, Chapter, Concept, Lesson, McqItem, QuizItem } from "./schema";

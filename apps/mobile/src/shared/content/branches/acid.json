@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "branch_id": "acid",
+  "title": "Acid",
+  "description": "How acidic ingredients lift flavor, balance richness, and change texture.",
+  "chapters": [
+    {
+      "id": "ch_acid",
+      "title": "Acid",
+      "description": "How acidic ingredients change flavor, balance, and texture."
+    }
+  ],
+  "concepts": [
+    {
+      "id": "c_acid_brightness",
+      "title": "Acid makes flavors feel brighter and more defined",
+      "summary": "Acid sharpens flavor perception and makes food taste fresher and less flat. A squeeze of lemon at the end of cooking can make a dish feel more alive without adding more salt.",
+      "difficulty": 1
+    },
+    {
+      "id": "c_acid_balance",
+      "title": "Acid balances fat, sweetness, and bitterness",
+      "summary": "Rich or fatty food often tastes heavy until acid cuts through it. Acid can also balance sweetness and distract from bitterness, which is why vinegar, citrus, yogurt, tomatoes, and wine appear in so many cuisines.",
+      "difficulty": 1
+    },
+    {
+      "id": "c_acid_timing",
+      "title": "Acid changes depending on when you add it",
+      "summary": "Acid added early usually tastes softer and more integrated after cooking. Acid added at the end tastes brighter, sharper, and fresher because fewer volatile compounds are cooked away.",
+      "difficulty": 2
+    },
+    {
+      "id": "c_acid_sources",
+      "title": "Different acidic ingredients taste different",
+      "summary": "Lemon juice, vinegar, tomatoes, yogurt, wine, and fermented foods all add acidity differently. Two ingredients can have similar acidity levels but completely different aromas and flavors.",
+      "difficulty": 1
+    },
+    {
+      "id": "c_acid_not_sour",
+      "title": "Acidic food is not automatically balanced food",
+      "summary": "Adding acid does not automatically improve a dish. Too much acid can make food harsh, thin, or one-dimensional. Balance depends on the relationship between salt, fat, sweetness, bitterness, and texture.",
+      "difficulty": 2
+    }
+  ],
+  "lessons": [
+    {
+      "id": "l_acid_101",
+      "chapter_id": "ch_acid",
+      "ordinal": 0,
+      "title": "Acid 101 — brightness and balance",
+      "intro": "Acid is one of the fastest ways to change how food tastes. It can brighten heavy dishes, sharpen flavors, soften richness, and make food feel fresher — but too much creates harsh, tiring flavors instead of balance.",
+      "concept_ids": [
+        "c_acid_brightness",
+        "c_acid_balance",
+        "c_acid_timing",
+        "c_acid_sources",
+        "c_acid_not_sour"
+      ],
+      "requires_lesson_ids": []
+    }
+  ],
+  "quiz_items": [
+    {
+      "id": "q_acid_brightness_flat_soup",
+      "type": "mcq",
+      "primary_concept_id": "c_acid_brightness",
+      "secondary_concept_ids": [],
+      "stem": "A soup tastes rich but slightly flat. Which small change is most likely to wake up the flavor?",
+      "options": [
+        "Add a small amount of lemon juice or vinegar",
+        "Cook it longer so flavors concentrate",
+        "Add more salt to increase intensity",
+        "Blend the soup until smoother"
+      ],
+      "correct_index": 0,
+      "explanation": "A small amount of acid often makes flavors feel brighter and more defined immediately. Cooking longer may concentrate flavor, but it can also dull freshness and reduce volatile aromas."
+    },
+    {
+      "id": "q_acid_brightness_end_of_cooking",
+      "type": "mcq",
+      "primary_concept_id": "c_acid_brightness",
+      "secondary_concept_ids": [
+        "c_acid_timing"
+      ],
+      "stem": "Why does lemon added at the end of cooking usually taste brighter than lemon added early?",
+      "options": [
+        "Late acid stays chemically stronger because heat cannot affect it",
+        "Acid becomes saltier during cooking, making flavors pop more",
+        "Fewer fresh aromatic compounds are cooked away",
+        "Acid only activates once food cools slightly"
+      ],
+      "correct_index": 2,
+      "explanation": "Acidic ingredients contain volatile aromatic compounds that fade during cooking. Adding them late preserves more fresh aroma and sharper flavor perception."
+    },
+    {
+      "id": "q_acid_balance_rich_food",
+      "type": "mcq",
+      "primary_concept_id": "c_acid_balance",
+      "secondary_concept_ids": [],
+      "stem": "Why does vinegar often improve rich or fatty food?",
+      "options": [
+        "Acid removes excess fat from the dish",
+        "Acid makes rich food taste lighter and brighter",
+        "Acid weakens salty flavors so richness stands out less",
+        "Acid reduces heaviness by cooling the food faster"
+      ],
+      "correct_index": 2,
+      "explanation": "Acid does not remove fat physically, but it changes flavor perception by making rich food feel less heavy and more balanced."
+    },
+    {
+      "id": "q_acid_balance_bitterness",
+      "type": "mcq",
+      "primary_concept_id": "c_acid_balance",
+      "secondary_concept_ids": [],
+      "stem": "A bitter vegetable dish tastes dull and heavy. Which adjustment is most likely to improve balance?",
+      "options": [
+        "Add a small amount of acid",
+        "Add more bitterness to create contrast",
+        "Cook the vegetables until completely soft",
+        "Remove all fat from the dish"
+      ],
+      "correct_index": 0,
+      "explanation": "A little acid can distract from bitterness and make flavors feel more lively and balanced. Completely removing fat often makes vegetables feel thinner, not better balanced."
+    },
+    {
+      "id": "q_acid_timing_tomato_sauce",
+      "type": "mcq",
+      "primary_concept_id": "c_acid_timing",
+      "secondary_concept_ids": [],
+      "stem": "Which addition will usually taste sharper and fresher in a tomato sauce?",
+      "options": [
+        "Wine simmered for 40 minutes",
+        "Vinegar added at the end",
+        "Tomatoes cooked slowly from the beginning",
+        "Onions caramelized before the tomatoes"
+      ],
+      "correct_index": 1,
+      "explanation": "Acid added late usually tastes brighter and more distinct because its fresh aromatic compounds are preserved instead of cooked away."
+    },
+    {
+      "id": "q_acid_timing_integrated_flavor",
+      "type": "mcq",
+      "primary_concept_id": "c_acid_timing",
+      "secondary_concept_ids": [],
+      "stem": "Why might a cook add wine early in a stew instead of at the end?",
+      "options": [
+        "Early acid always becomes less acidic over time",
+        "Cooking integrates and softens the flavor",
+        "Acid can only affect texture during long cooking",
+        "Wine loses bitterness only above boiling temperature"
+      ],
+      "correct_index": 1,
+      "explanation": "Acidic ingredients added early usually taste more mellow and integrated after cooking, while late additions taste more vivid and separate."
+    },
+    {
+      "id": "q_acid_sources_same_acidity",
+      "type": "mcq",
+      "primary_concept_id": "c_acid_sources",
+      "secondary_concept_ids": [],
+      "stem": "Two ingredients can have similar acidity levels but still taste very different because:",
+      "options": [
+        "Only citrus acids are detected strongly by the tongue",
+        "Acidity changes depending on food temperature alone",
+        "Their aromas and flavor compounds differ",
+        "The tongue experiences vinegar and citrus in different regions"
+      ],
+      "correct_index": 2,
+      "explanation": "Acidic ingredients also contain their own aroma compounds and flavors. Lemon juice, yogurt, tomatoes, and vinegar may all add acidity while tasting completely different."
+    },
+    {
+      "id": "q_acid_not_sour_balance",
+      "type": "mcq",
+      "primary_concept_id": "c_acid_not_sour",
+      "secondary_concept_ids": [
+        "c_acid_balance"
+      ],
+      "stem": "A sauce already tastes sharp and aggressive. What is the biggest risk of adding even more acid?",
+      "options": [
+        "The sauce may become harsh and one-dimensional",
+        "The acid will stop salt from dissolving properly",
+        "The sauce will lose all sweetness permanently",
+        "The fat will separate immediately"
+      ],
+      "correct_index": 0,
+      "explanation": "Acid is useful for balance, but too much can dominate a dish and make flavors feel harsh instead of fresh or lively."
+    }
+  ]
+}
+

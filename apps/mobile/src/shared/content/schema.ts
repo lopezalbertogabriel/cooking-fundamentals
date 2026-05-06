@@ -70,9 +70,15 @@ const QuizItemSchema = z.discriminatedUnion("type", [McqItemSchema]);
 // branch can ship a chapter and concepts without lessons yet, etc.
 // Empty branches are allowed at this layer; the merged bundle is
 // what's required to be non-empty.
+//
+// `title` / `description` are display metadata for the home branch
+// grid and per-branch screens. Distinct from chapter title/description
+// since one branch may eventually contain multiple chapters.
 export const BranchFileSchema = z.object({
   schema_version: z.literal(1),
   branch_id: BranchIdSchema,
+  title: z.string().min(1),
+  description: z.string().min(1),
   chapters: z.array(ChapterSchema).default([]),
   concepts: z.array(ConceptSchema).default([]),
   lessons: z.array(LessonSchema).default([]),

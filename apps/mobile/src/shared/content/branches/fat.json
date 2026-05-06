@@ -1,6 +1,8 @@
 {
   "schema_version": 1,
   "branch_id": "fat",
+  "title": "Fat",
+  "description": "How fat carries flavor, transfers heat, and shapes texture.",
   "chapters": [
     {
       "id": "ch_fat",

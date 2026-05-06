@@ -1,6 +1,8 @@
 {
   "schema_version": 1,
   "branch_id": "salt",
+  "title": "Salt",
+  "description": "What salt actually does to food, and when to add it.",
   "chapters": [
     {
       "id": "ch_salt",
