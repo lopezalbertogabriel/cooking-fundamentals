@@ -512,12 +512,12 @@ Order respects dependencies. **Phases 0–1 must land before content authoring s
 
 #### Phase 1: Authoring format + seed script + first batch of content
 
-- `content/sections.yaml` and `content/questions.yaml` formats specified (examples below).
-- `scripts/seed/index.ts` (entry) + `validate.ts` + `upsert.ts` + `drift.ts` + `env.ts`: reads YAML, validates, upserts via service-role key, reports drift (warn, never auto-delete).
-- `pnpm seed` and `pnpm validate` package scripts. Use `tsx` + the `yaml` package (better TS types than `js-yaml`).
-- Authoring rules updated in `content/content_generation_rules_v4.md`: section-as-unit, author-declared `section.nodes`, m2m question targeting.
-- Service-role key loaded from `.env.local` via `dotenv/config`. `.gitignore` covers `.env*.local`.
-- Seed initial content: ~5 sections + their questions (you regenerate; this plan doesn't ship content).
+- [x] `content/sections.yaml` and `content/questions.yaml` formats specified — one example fixture committed (`s_salt_purposes` with theory + L1 + L2 + 3 questions).
+- [x] `scripts/seed/{index, env, schema, validate, hash, upsert, drift}.ts`: reads YAML, validates (Zod + cross-refs + coverage), computes content hash, upserts via service-role, reports drift.
+- [x] `pnpm seed` and `pnpm validate` package scripts. Validate-only path lazy-imports the writer modules so it runs without a service-role key in scope (CI-friendly).
+- [x] Authoring rules updated in `content/content_generation_rules.md`: section-as-unit, author-declared `section.nodes`, m2m question targeting, L1–L4 ladder, coverage floor.
+- [x] Service-role key loaded from `.env.local` via `dotenv/config`. `.gitignore` already covers `.env*.local`.
+- [ ] Seed initial content: ~5 sections + their questions. **Open** — content authoring is yours; the example fixture is enough to verify the pipeline.
 
 Example YAML:
 

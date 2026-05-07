@@ -1,0 +1,27 @@
+sections:
+  - id: s_salt_purposes
+    ordinal: 1
+    branch: salt
+    title: What salt actually does
+    body_blocks:
+      - title: Beyond saltiness
+        body: |
+          Salt does not only add a salty taste. In small amounts, it makes
+          food taste clearer, less bitter, and more complete. Most "this
+          dish needs something" moments are actually under-salting.
+      - title: What flat means
+        body: |
+          When food tastes flat, the issue is usually too little salt, not
+          too few ingredients. A pinch at the end can make the same pot of
+          soup taste fundamentally different — same flavors, more clarity.
+      - title: How to taste for it
+        body: |
+          Taste, add a tiny pinch of salt, taste again. If the change is
+          "wow, brighter," it needed salt. If it's "now it's salty," you
+          went too far. Practice this until small adjustments are reflex.
+    nodes:
+      - { kind: theory }
+      - { kind: practice, level: 1 }
+      - { kind: practice, level: 2 }
+    sources:
+      - "Harold McGee, On Food and Cooking"

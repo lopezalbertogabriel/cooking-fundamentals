@@ -1,0 +1,47 @@
+questions:
+  - id: q_salt_purposes_seasoning_meaning
+    cognitive_level: 1
+    stem: What does seasoning usually mean in cooking?
+    options:
+      - Making food taste salty enough to notice
+      - Adjusting food so it tastes balanced and clear
+      - Adding spices until the flavor tastes strong
+      - Changing texture before changing flavor
+    correct_index: 1
+    explanation: |
+      Seasoning means adjusting flavor so food tastes balanced and clear.
+      Salt is the main tool, but the goal is balance, not saltiness.
+    target_section_ids:
+      - s_salt_purposes
+
+  - id: q_salt_purposes_flat_diagnosis
+    cognitive_level: 1
+    stem: A soup tastes flat. What does that usually mean?
+    options:
+      - The pot needs more ingredients
+      - The pot needs more salt
+      - The pot needs more time on the heat
+      - The pot needs more acid
+    correct_index: 1
+    explanation: |
+      Flat almost always means under-salted. Acid and time can help,
+      but the first thing to try is a tiny pinch of salt — taste, then
+      adjust again.
+    target_section_ids:
+      - s_salt_purposes
+
+  - id: q_salt_purposes_pick_dish_for_pinch
+    cognitive_level: 2
+    stem: Which dish below is most likely to feel flat without a final pinch of salt?
+    options:
+      - A crisp, salted potato chip
+      - A stew that tasted right an hour ago
+      - A bowl of plain ice water
+      - A piece of dark chocolate
+    correct_index: 1
+    explanation: |
+      A long-simmered stew usually needs a small adjustment at the end —
+      flavors mute as they cook. The chip is already salted; ice water has
+      nothing to balance; chocolate's bitterness is intentional.
+    target_section_ids:
+      - s_salt_purposes

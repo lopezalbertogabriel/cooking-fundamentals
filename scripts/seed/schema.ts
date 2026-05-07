@@ -1,0 +1,73 @@
+// Zod schemas for the YAML authoring format. Mirrors the DB schema
+// in supabase/migrations/20260508120000_redesign_schema.sql but lives
+// here because the seed script is the only place that reads YAML —
+// the mobile bundle never sees these files.
+
+import { z } from "zod";
+
+const SectionId = z.string().regex(/^s_[a-z0-9_]+$/, {
+  message: "section id must match ^s_[a-z0-9_]+$",
+});
+const QuestionId = z.string().regex(/^q_[a-z0-9_]+$/, {
+  message: "question id must match ^q_[a-z0-9_]+$",
+});
+
+const CognitiveLevel = z.number().int().min(1).max(4);
+
+const BodyBlock = z.object({
+  title: z.string().min(1),
+  body: z.string().min(1),
+});
+
+const TheoryNode = z.object({
+  kind: z.literal("theory"),
+});
+
+const PracticeNode = z.object({
+  kind: z.literal("practice"),
+  level: CognitiveLevel,
+});
+
+const Node = z.discriminatedUnion("kind", [TheoryNode, PracticeNode]);
+
+const Section = z
+  .object({
+    id: SectionId,
+    ordinal: z.number().int().nonnegative(),
+    branch: z.string().min(1).optional(),
+    title: z.string().min(1),
+    body_blocks: z.array(BodyBlock).min(1),
+    nodes: z.array(Node).min(1),
+    sources: z.array(z.string().min(1)).default([]),
+  })
+  .refine((s) => s.nodes[0]?.kind === "theory", {
+    message: "first node must be { kind: 'theory' }",
+    path: ["nodes", 0],
+  })
+  .refine((s) => s.nodes.slice(1).every((n) => n.kind === "practice"), {
+    message: "all nodes after the first must be { kind: 'practice', level: 1..4 }",
+    path: ["nodes"],
+  });
+
+export const SectionsFile = z.object({
+  sections: z.array(Section).min(1),
+});
+
+const Question = z.object({
+  id: QuestionId,
+  cognitive_level: CognitiveLevel,
+  stem: z.string().min(1).max(200),
+  options: z.array(z.string().min(1)).length(4),
+  correct_index: z.number().int().min(0).max(3),
+  explanation: z.string().min(1),
+  target_section_ids: z.array(SectionId).min(1),
+});
+
+export const QuestionsFile = z.object({
+  questions: z.array(Question).min(1),
+});
+
+export type Section = z.infer<typeof Section>;
+export type Question = z.infer<typeof Question>;
+export type SectionsFile = z.infer<typeof SectionsFile>;
+export type QuestionsFile = z.infer<typeof QuestionsFile>;
