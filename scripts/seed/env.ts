@@ -1,8 +1,21 @@
-// Loads service-role credentials for the seed script. Reads `.env.local`
-// (gitignored). Exits 2 with a clear message if anything's missing —
-// never silently falls through to anonymous client.
+// Loads service-role credentials for the seed script. Reads
+// `<repo-root>/.env.local` (gitignored). Exits 2 with a clear message
+// if anything's missing — never silently falls through to an anonymous
+// client.
+//
+// We point dotenv at `.env.local` explicitly because the default
+// (`.env`) is the wrong convention for keys like the service-role
+// secret. `.env.local` is the gitignored override file used across
+// this repo.
 
-import "dotenv/config";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { config as loadEnv } from "dotenv";
+
+const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
+const ROOT = resolve(SCRIPT_DIR, "../..");
+loadEnv({ path: `${ROOT}/.env.local` });
 
 function required(name: string): string {
   const v = process.env[name];
