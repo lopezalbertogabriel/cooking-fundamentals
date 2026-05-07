@@ -501,13 +501,14 @@ Order respects dependencies. **Phases 0–1 must land before content authoring s
 
 #### Phase 0: Schema rewrite (DB)
 
-- New migration: drops old `user_concept_state` + `lesson_completion`; recreates `review_log` with the new shape (no `concept_id`, has `section_id` + `question_id`); creates `sections`, `questions`, `question_sections`, `user_path_state`, `user_section_state`.
-- Drop the file `apps/mobile/src/shared/content/branches/salt.json` (and any `fat`/`acid` if present).
-- Delete `apps/mobile/src/shared/content/index.ts` (the JSON loader).
-- Delete `scripts/validate-content.ts` (replaced by Phase 1's variant).
-- Existing `mastery.ts` and `useMasteryState.ts` deleted; will be reintroduced section-shaped in Phase 3.
+- [x] New migration `20260508120000_redesign_schema.sql`: drops old `user_concept_state` + `lesson_completion` + `review_log`; creates `sections`, `questions`, `question_sections` (with denormalized `cognitive_level`), `curriculum_meta`, `user_path_state`, `user_section_state`, new `review_log`. Includes pg_jsonschema CHECK on `sections.nodes`, hardened RLS, `force RLS` + revoke on `review_log`, moddatetime triggers.
+- [x] Drop `apps/mobile/src/shared/content/branches/*.json`, `content/index.ts`, `content/schema.ts`, `content/hash.ts` (whole content/ dir).
+- [x] Delete `scripts/validate-content.ts` (Phase 1 reintroduces a server-side variant).
+- [x] Delete `features/learning/{mastery.ts, useMasteryState.ts, completion.ts, submit.ts}` and `features/lesson/MCQ.tsx`. `shuffle.ts` and `uuid.ts` survive as utilities.
+- [x] Stub `apps/mobile/app/index.tsx` (Phase 0 placeholder) and `apps/mobile/app/lesson/[id].tsx` (redirect to home).
+- [x] Trim `apps/mobile/app/dev/kitchen-sink.tsx` to UI primitives only (drop content + submit smoke).
 
-**Success criteria**: `supabase db push` applies cleanly. App still type-checks (with stub stores for now). No content loaded yet.
+**Success criteria**: migration written (apply manually via `supabase db push`); `pnpm --filter mobile typecheck` clean; `pnpm --filter mobile lint` clean.
 
 #### Phase 1: Authoring format + seed script + first batch of content
 
