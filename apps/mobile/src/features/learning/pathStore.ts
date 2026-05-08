@@ -152,14 +152,13 @@ export const usePathStore = create<State & Actions>((set, get) => ({
     const sections = useContentStore.getState().sections;
     const result = advanceFrom(state.currentNodeId, state.sectionsSinceCrossBranch, sections);
 
-    if (result.nextNodeId === null) {
-      // Curriculum complete — leave currentNodeId at the last node so
-      // the renderer can detect "you're done" and the home shows the
-      // terminal screen. Phase 5 reads this.
-      return;
-    }
+    // null means: already terminal, unparseable id, or section gone.
+    // No-op rather than silently corrupting state.
+    if (!result) return;
 
-    // Local optimistic update.
+    // Local optimistic update. Note: result.nextNodeId may equal
+    // DONE_NODE_ID — that's a real terminal state we want to persist
+    // (so the renderer can show curriculum complete on next launch).
     const newMastered = new Set(state.masteredSectionIds);
     if (result.masteredSectionId) newMastered.add(result.masteredSectionId);
     set({

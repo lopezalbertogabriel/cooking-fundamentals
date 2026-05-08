@@ -11,6 +11,7 @@
 // Synthetic node id formats:
 //   n_<section_id>_<index>            section node, index 0 = theory, 1+ = practice
 //   n_cb_after_<section_id>           cross_branch slot AFTER that section completes
+//   n_done                            terminal sentinel — curriculum complete
 
 import type { CognitiveLevel, Section, SectionNode } from "@/src/shared/content/types";
 
@@ -28,6 +29,12 @@ type ParsedNodeId =
 
 // ─── encoders ───────────────────────────────────────────────────────
 
+// Terminal sentinel persisted to user_path_state.current_node_id once
+// the user has finished every section. Recognised by parseNodeId
+// (returns null) so the renderer can show the curriculum-complete
+// terminal screen.
+export const DONE_NODE_ID = "n_done";
+
 export function sectionNodeId(sectionId: string, index: number): string {
   return `n_${sectionId}_${index}`;
 }
@@ -39,12 +46,16 @@ export function crossBranchNodeId(afterSectionId: string): string {
 // ─── decoder ────────────────────────────────────────────────────────
 
 export function parseNodeId(nodeId: string): ParsedNodeId | null {
+  // Terminal sentinel — returns null so getCurrentRuntimeNode signals
+  // curriculum complete and the renderer can show the terminal screen.
+  if (nodeId === DONE_NODE_ID) return null;
+
   // Cross-branch first (more specific prefix).
   const cb = /^n_cb_after_(.+)$/.exec(nodeId);
   if (cb) return { kind: "cross_branch", afterSectionId: cb[1] };
 
   // Section node: n_<section_id>_<index>. section_id can contain
-  // underscores, so split on the LAST underscore.
+  // underscores, so split on the LAST underscore (greedy + backtrack).
   const m = /^n_(.+)_(\d+)$/.exec(nodeId);
   if (!m) return null;
   return { kind: "section", section_id: m[1], index: parseInt(m[2], 10) };
@@ -86,13 +97,18 @@ export function getCurrentRuntimeNode(
 // ─── advance ────────────────────────────────────────────────────────
 
 // Result of "what should happen when this node passes?"
-//   - nextNodeId: where the user moves to (null = curriculum complete)
+//   - nextNodeId: where the user moves to. Always non-null on a real
+//     advance; equals DONE_NODE_ID when the curriculum is complete.
 //   - newSectionsSinceCb: updated cross-branch counter
 //   - masteredSectionId: set when the user just passed the LAST practice
 //     node of a section, signalling that user_section_state.mastered_at
 //     should be written
+//
+// The function returns null when there's nothing to do (already on the
+// done sentinel, or current node id is unparseable / references a
+// missing section). Callers should treat null as a no-op.
 export type AdvanceResult = {
-  nextNodeId: string | null;
+  nextNodeId: string;
   newSectionsSinceCb: number;
   masteredSectionId: string | null;
 };
@@ -101,18 +117,18 @@ export function advanceFrom(
   completedNodeId: string,
   sectionsSinceCb: number,
   sections: Section[],
-): AdvanceResult {
+): AdvanceResult | null {
+  // Already terminal — nothing to advance.
+  if (completedNodeId === DONE_NODE_ID) return null;
+
   const parsed = parseNodeId(completedNodeId);
-  if (!parsed) {
-    // Bad id; refuse to advance.
-    return { nextNodeId: completedNodeId, newSectionsSinceCb: sectionsSinceCb, masteredSectionId: null };
-  }
+  if (!parsed) return null;
 
   // Cross-branch passed → reset counter, advance to next section's theory.
   if (parsed.kind === "cross_branch") {
     const next = nextSectionAfter(parsed.afterSectionId, sections);
     return {
-      nextNodeId: next ? sectionNodeId(next.id, 0) : null,
+      nextNodeId: next ? sectionNodeId(next.id, 0) : DONE_NODE_ID,
       newSectionsSinceCb: 0,
       masteredSectionId: null,
     };
@@ -120,9 +136,7 @@ export function advanceFrom(
 
   // Section node passed.
   const section = sections.find((s) => s.id === parsed.section_id);
-  if (!section) {
-    return { nextNodeId: completedNodeId, newSectionsSinceCb: sectionsSinceCb, masteredSectionId: null };
-  }
+  if (!section) return null;
 
   const nextIndexInSection = parsed.index + 1;
   const moreNodesInSection = nextIndexInSection < section.nodes.length;
@@ -153,7 +167,7 @@ export function advanceFrom(
   // Otherwise advance straight to next section's theory.
   const next = nextSectionAfter(section.id, sections);
   return {
-    nextNodeId: next ? sectionNodeId(next.id, 0) : null,
+    nextNodeId: next ? sectionNodeId(next.id, 0) : DONE_NODE_ID,
     newSectionsSinceCb: 1,
     masteredSectionId,
   };
