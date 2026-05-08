@@ -30,7 +30,7 @@ drop table if exists public.question_sections  cascade;
 drop table if exists public.questions          cascade;
 drop table if exists public.sections           cascade;
 drop table if exists public.curriculum_meta    cascade;
-drop function if exists public.set_updated_at();
+drop function if exists public.set_updated_at() cascade;
 
 -- Old shape (concept-based; only present on a fresh-from-main DB).
 drop table if exists public.lesson_completion;
