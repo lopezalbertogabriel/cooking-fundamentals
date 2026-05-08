@@ -76,7 +76,7 @@ create table public.questions (
   id              text primary key,                -- q_<descriptive_name>
   section_id      text not null references public.sections(id) on delete cascade,
   type            text not null check (type = 'mcq'),
-  cognitive_level smallint not null check (cognitive_level between 1 and 4),
+  cognitive_level smallint not null check (cognitive_level between 1 and 5),
   stem            text not null,
   options         jsonb not null,                  -- 4-string array; shape validated by seed/Zod
   correct_index   smallint not null check (correct_index between 0 and 3),
@@ -129,7 +129,7 @@ create table public.review_log (
   question_id     text not null references public.questions(id),
   user_id         uuid not null references auth.users(id) on delete cascade,
   section_id      text references public.sections(id),
-  cognitive_level smallint not null check (cognitive_level between 1 and 4),
+  cognitive_level smallint not null check (cognitive_level between 1 and 5),
   correct         boolean not null,
   response_ms     integer,
   session_id      text,

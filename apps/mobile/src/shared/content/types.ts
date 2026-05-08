@@ -6,7 +6,11 @@
 // stricter (no defaults / optional fields the seed script fills in) and
 // section_id is required on every question.
 
-export type CognitiveLevel = 1 | 2 | 3 | 4;
+// Full Bloom-style ladder, L1-L5. The section's `nodes` array decides
+// which levels the engine actually surfaces; questions at unused
+// levels stay dormant. Authors can stage harder questions ahead of
+// where their section currently teaches.
+export type CognitiveLevel = 1 | 2 | 3 | 4 | 5;
 
 export type BodyBlock = {
   title: string;

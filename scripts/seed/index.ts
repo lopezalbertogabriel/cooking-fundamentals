@@ -25,12 +25,21 @@ const CONTENT_DIR = `${ROOT}/content`;
 
 const validateOnly = process.argv.includes("--validate-only");
 
-// Walks content/**/*.yaml. Each file can contain `sections:`, `questions:`,
-// or both. The merged result is validated as a single logical bundle.
+// Walks content/**/*.yaml. Each file can use either shape:
+//
+//   sections: [...]                 # array form
+//   questions: [...]
+//
+//   section: {...}                  # singular form (one section per file)
+//   questions: [...]                #   — questions inherit section_id
+//                                   #     from `section.id` unless they
+//                                   #     declare their own.
+//
+// The mixed-form ergonomics: one file = one topic, no need to repeat
+// `section_id` on every question authored alongside its section.
 //
 // Files removed from disk do NOT cause DB deletions — upserts only write
-// rows present in the current YAML, and the m2m reconcile is scoped to
-// question_ids in the current payload. Drift is reported as a warning.
+// rows present in the current YAML. Drift is reported as a warning.
 async function loadAndMergeContent(): Promise<{
   sections: unknown[];
   questions: unknown[];
@@ -46,10 +55,45 @@ async function loadAndMergeContent(): Promise<{
 
   for (const path of yamlFiles) {
     const raw = await readFile(path, "utf8");
-    const parsed = parse(raw) as { sections?: unknown[]; questions?: unknown[] } | null;
+    const parsed = parse(raw) as
+      | {
+          section?: unknown;
+          sections?: unknown[];
+          question?: unknown;
+          questions?: unknown[];
+        }
+      | null;
     if (!parsed || typeof parsed !== "object") continue;
+
+    // Sections: accept both array and singular forms.
     if (Array.isArray(parsed.sections)) sections.push(...parsed.sections);
-    if (Array.isArray(parsed.questions)) questions.push(...parsed.questions);
+    if (parsed.section && typeof parsed.section === "object") {
+      sections.push(parsed.section);
+    }
+
+    // Auto-stamp section_id on questions co-located with a singular
+    // `section:` block, unless the question already specifies one.
+    const inferredSectionId =
+      parsed.section && typeof parsed.section === "object"
+        ? (parsed.section as { id?: unknown }).id
+        : undefined;
+    const stampSectionId =
+      typeof inferredSectionId === "string" ? inferredSectionId : null;
+
+    const fileQuestions: unknown[] = [];
+    if (Array.isArray(parsed.questions)) fileQuestions.push(...parsed.questions);
+    if (parsed.question && typeof parsed.question === "object") {
+      fileQuestions.push(parsed.question);
+    }
+    for (const q of fileQuestions) {
+      if (q && typeof q === "object" && stampSectionId !== null) {
+        const qObj = q as { section_id?: unknown };
+        if (typeof qObj.section_id !== "string") {
+          qObj.section_id = stampSectionId;
+        }
+      }
+      questions.push(q);
+    }
   }
 
   return { sections, questions, fileCount: yamlFiles.length };

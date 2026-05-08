@@ -92,16 +92,17 @@ Teach how to think, not just what to do.
 
 # 4. Cognitive ladder
 
-Every quiz question carries a `cognitive_level` from 1 to 4. The ladder describes cognitive activity, not vocabulary difficulty.
+Every quiz question carries a `cognitive_level` from 1 to 5. The ladder describes cognitive activity, not vocabulary difficulty.
 
 1. **Recognition** — recall the principle
 2. **Identification** — recognise where it applies
 3. **Application** — use the principle intentionally
-4. **Diagnosis / Judgment** — explain or solve a cooking problem; choose between competing improvements
+4. **Diagnosis** — explain or solve a cooking problem
+5. **Judgment / Tradeoff** — choose between competing improvements or constraints
 
 L3 is not just L1 with harder words. The distinction is what the question asks the learner to *do*.
 
-L5 (pure Judgment / Tradeoff) is dropped from v1 to keep authoring tractable. Diagnosis-flavored Judgment lives at L4.
+The section's `nodes` array decides which levels the engine actually surfaces. Questions at levels the section never references are **dormant** — they live in the table but the engine never selects them. Authors can stage harder questions ahead of where their section currently teaches; raising the cap is just adding a `practice` node at that level.
 
 ## Examples (Salt)
 
@@ -116,6 +117,9 @@ L3 — Application:
 
 L4 — Diagnosis:
 > Your seared steak has a wet, grey crust instead of a brown one. What likely went wrong?
+
+L5 — Judgment / Tradeoff:
+> Your braise tastes flat AND fatty. You can adjust either the salt or the acid first, not both. Which do you reach for, and why?
 
 ---
 
@@ -178,7 +182,7 @@ If multi-section recap questions become a real authoring need, an m2m table can 
 Every question has:
 - `id` — `q_<descriptive>`
 - `section_id` — the section this question belongs to
-- `cognitive_level` — 1–4
+- `cognitive_level` — 1–5
 - `stem` — one specific situation, ≤ 200 characters
 - `options` — exactly 4 strings; one correct
 - `correct_index` — 0..3
@@ -284,7 +288,7 @@ Per section:
 Per question:
 - `id` matches `^q_[a-z0-9_]+$`
 - `section_id` references an existing section
-- `cognitive_level ∈ [1, 4]`
+- `cognitive_level ∈ [1, 5]`
 - `options` has exactly 4 entries
 - `correct_index ∈ [0, 3]`
 

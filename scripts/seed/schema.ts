@@ -12,7 +12,12 @@ const QuestionId = z.string().regex(/^q_[a-z0-9_]+$/, {
   message: "question id must match ^q_[a-z0-9_]+$",
 });
 
-const CognitiveLevel = z.number().int().min(1).max(4);
+// Full Bloom-style ladder, L1-L5. Each section's nodes array picks
+// the levels it actually uses; questions at levels the section never
+// references are dormant — they live in the table but the engine
+// never selects them. Authors can stage harder questions ahead of
+// where their section currently teaches.
+const CognitiveLevel = z.number().int().min(1).max(5);
 
 const BodyBlock = z.object({
   title: z.string().min(1),
@@ -45,7 +50,7 @@ const Section = z
     path: ["nodes", 0],
   })
   .refine((s) => s.nodes.slice(1).every((n) => n.kind === "practice"), {
-    message: "all nodes after the first must be { kind: 'practice', level: 1..4 }",
+    message: "all nodes after the first must be { kind: 'practice', level: 1..5 }",
     path: ["nodes"],
   });
 
