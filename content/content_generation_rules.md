@@ -171,23 +171,22 @@ Aim for 3–6 blocks per section. Fewer feels under-taught; more feels like a te
 
 # 6. Questions
 
-Each question is **independent** and lives in its own pool. A question can target one or many sections via the m2m (`target_section_ids`).
+Each question belongs to **one section** (single FK: `section_id`). The cross-branch ◆ engine pulls questions from the union of past mastered sections — no need to multi-target a question for review rounds to work.
 
-Single-section targeting is the default. Multi-section is for cross-section recap material (cross-branch ◆ nodes draw from these pools).
+If multi-section recap questions become a real authoring need, an m2m table can be added without breaking the existing schema.
 
 Every question has:
 - `id` — `q_<descriptive>`
-- `type` — `mcq` (only type in v1)
+- `section_id` — the section this question belongs to
 - `cognitive_level` — 1–4
 - `stem` — one specific situation, ≤ 200 characters
 - `options` — exactly 4 strings; one correct
 - `correct_index` — 0..3
 - `explanation` — 2–3 sentences
-- `target_section_ids` — list of section ids this question is relevant to (≥1)
 
 ## Floor: ≥1 question per (section, level used)
 
-For each section, **every level referenced in `section.nodes` must have ≥1 question** in the m2m. The seed validator enforces this — without it, a practice node has nothing to render.
+For each section, **every level referenced in `section.nodes` must have ≥1 question** with that `section_id` and matching `cognitive_level`. The seed validator enforces this — without it, a practice node has nothing to render.
 
 Aspirational: ≥3 per (section, level). Re-attempts after a failed practice node re-pull from the pool, so a thin pool means the learner sees the same questions again (memorization, not learning). v1 tolerates this; v1.1 should expand the pool.
 
@@ -280,14 +279,14 @@ Per section:
 - `body_blocks` non-empty
 - `nodes[0].kind === "theory"` (first node is always theory)
 - `nodes[1..].kind === "practice"` with `level ∈ [1, 4]`
-- For every (section_id, level) used in `nodes`, the m2m has ≥1 question at that level
+- For every (section_id, level) used in `nodes`, ≥1 question exists with that `section_id` and `cognitive_level`
 
 Per question:
 - `id` matches `^q_[a-z0-9_]+$`
+- `section_id` references an existing section
 - `cognitive_level ∈ [1, 4]`
 - `options` has exactly 4 entries
 - `correct_index ∈ [0, 3]`
-- Every `target_section_ids` reference exists
 
 Drift detection (warnings, not errors):
 - Sections / questions present in DB but absent from YAML are flagged. Manual cleanup via Supabase Studio if intentional. The seed never auto-deletes.
@@ -305,15 +304,21 @@ Don't:
 - Use vague language: a lot, various, some, often
 - Use long em-dashes everywhere (reads as AI)
 - Write motivational fluff ("Now you're cooking with confidence!")
-- Treat `target_section_ids` as decoration — a question should genuinely apply to every section it targets
+- Pin a question to a section it doesn't genuinely test — `section_id` should reflect the concept the question actually tests
 
 ---
 
 # 11. YAML schema reference
 
-Two files, both under `content/`. Generated only after Phase 1 (text authoring) is approved.
+YAML files live under `content/`. Each file can hold any combination of `sections:` and `questions:` keys at the top level — the seed script globs every `*.yaml` file in the directory and merges. Common shapes:
 
-## content/sections.yaml
+- **Per-topic batches** (`content/salt-purposes.yaml`): one file holds a section + its questions
+- **Per-entity** (`content/sections/...`, `content/questions/...`): split however you want
+- **Mixed**: do whatever's clearest to author
+
+Generated only after Phase 1 (text authoring) is approved.
+
+## Sections (`sections:` key)
 
 ```yaml
 sections:
@@ -338,11 +343,14 @@ sections:
       - "Harold McGee, On Food and Cooking"
 ```
 
-## content/questions.yaml
+## Questions (`questions:` key)
+
+Questions can live in the same file as their section (per-topic batches) or in a separate file — the seed script globs every `*.yaml` file under `content/` and merges.
 
 ```yaml
 questions:
   - id: q_salt_purposes_seasoning_meaning
+    section_id: s_salt_purposes
     cognitive_level: 1
     stem: What does seasoning usually mean in cooking?
     options:
@@ -354,8 +362,6 @@ questions:
     explanation: |
       Seasoning means adjusting flavor so food tastes balanced and clear.
       Salt is the main tool, but the goal is balance, not saltiness.
-    target_section_ids:
-      - s_salt_purposes
 ```
 
-The seed script (`pnpm seed`) reads both files, validates, upserts to Supabase via the service-role key, and writes a content hash to `curriculum_meta` for cache invalidation.
+The seed script (`pnpm seed`) reads every file under `content/`, validates, upserts to Supabase via the service-role key, and writes a content hash to `curriculum_meta` for cache invalidation.

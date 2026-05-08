@@ -16,11 +16,11 @@ supersedes:
 
 Concrete patterns added at high-risk surfaces from current (2026) Supabase / Expo SDK 54 / Reanimated 4 / supabase-js best-practice research:
 
-- **Schema**: `cognitive_level` denormalized onto `question_sections` (single index scan for the hot practice-pool query); new `curriculum_meta` row holding a content hash for cache invalidation; `pg_jsonschema` CHECK constraint on `sections.nodes`; hardened RLS (`(select auth.uid())`, `WITH CHECK` on writes, `force row level security` + revoke on `review_log` for true append-only).
+- **Schema**: questions reference sections via a single FK (`questions.section_id`), with a composite `(section_id, cognitive_level)` index for the hot practice-pool query — m2m deferred until a real multi-section authoring need shows up; new `curriculum_meta` row holding a content hash for cache invalidation; hardened RLS (`(select auth.uid())`, `WITH CHECK` on writes, `force row level security` + revoke on `review_log` for true append-only). DB-level JSON shape CHECK and `moddatetime` extension dropped (Supabase projects don't have them enabled by default; Zod handles JSON shape at seed time, hand-rolled `set_updated_at()` plpgsql replaces moddatetime).
 - **Boot + cache**: Zustand boot action (not a hook), status-driven gate in root layout, compound cache key (`schema_version + content_hash`), cheap meta-only check before full re-pull. AsyncStorage pinned at 2.2.0 (3.x breaks SDK 54).
 - **Optimistic writes**: Zustand outbox + NetInfo/AppState retry triggers (~30 lines, no React Query needed for one mutation type).
 - **Reward animations**: mixed Reanimated 4 (bursts) + Lottie (milestones); exclude-last-2 variety pool; tap-to-skip via `cancelAnimation()` + 80ms fade. **`expo-av` swapped for `expo-audio`** (av is removed in SDK 55).
-- **Seed script**: concrete YAML format, idempotent upsert with `{ onConflict: "id" }`, scoped delete-then-insert for m2m, exit codes (0/1/2), drift report (warn, never auto-delete). Use the `yaml` package; pair with Zod v4's `z.prettifyError()`.
+- **Seed script**: globs `content/**/*.yaml` and merges; idempotent upsert with `{ onConflict: "id" }`; exit codes (0/1/2); drift report (warn, never auto-delete). Use the `yaml` package; pair with Zod v4's `z.prettifyError()`.
 
 ## Overview
 
@@ -38,7 +38,7 @@ We want:
 - **A polymorphic node model** that handles theory, practice, cross-branch (and future mini-games) uniformly
 - **Sequential mastery gates per section** — practice nodes follow the author's declared sequence; passing the last node unlocks the next section
 - **DB-backed content** so authoring iterates without app rebuilds
-- **Independent question pool** (m2m to sections) so questions can serve cross-section review rounds
+- **Independent question pool** (single FK to sections — m2m deferred) so the engine can pull from past mastered sections for cross-section review rounds
 - **Engine-inserted cross-branch reinforcement** every 2 sections, replacing the explicit Review tab
 - **Random-access lookup** for already-learned theory, without re-introducing a Review tab
 
@@ -61,7 +61,7 @@ Example shapes:
 
 Passing the last practice node in a section unlocks the next section.
 
-Cross-branch ◆ nodes are runtime-only synthetics inserted by the engine after every 2 completed sections. They draw 3 questions from past mastered sections via the question↔section m2m.
+Cross-branch ◆ nodes are runtime-only synthetics inserted by the engine after every 2 completed sections. They draw 3 questions whose `section_id` is in the user's past mastered set.
 
 ```
 Section 1 (Theory + author-chosen practice sequence)
@@ -79,7 +79,7 @@ Section 5 ...
 |---|---|---|---|
 | `theory` | Authored (per section) | Liven-style progressive `body_blocks` | Tap "Done reading" |
 | `practice` | Authored (per section, ordered) | 3-question MCQ batch at the node's declared level | All 3 correct |
-| `cross_branch` | Engine-inserted runtime | 3-question MCQ batch from past sections via m2m | **Non-blocking** — advances regardless |
+| `cross_branch` | Engine-inserted runtime | 3-question MCQ batch from past mastered sections (section_id ∈ mastered_set) | **Non-blocking** — advances regardless |
 
 No `intro` node type. The very first section's theory blocks carry the welcome content.
 
@@ -113,11 +113,11 @@ These are locked. Citations: see brainstorm: `docs/brainstorms/2026-05-07-main-s
 - **Sequential gates within a section.** Future practice nodes are not visible until the current one passes.
 - **Practice node = batch of 3 questions, all must be correct to pass.** Fail → redo node, re-pull from level pool. Memorization-on-retry tolerated for v1 when level pool is thin.
 - **Branches are metadata only** (UI accent colors, optional headers). Progression is purely linear by section ordinal.
-- **Cross-branch ◆ insertion**: every 2 completed sections. Engine picks 3 questions whose `question_sections` m2m includes any past mastered section. Soft copy on early ones ("Quick recap").
+- **Cross-branch ◆ insertion**: every 2 completed sections. Engine picks 3 questions whose `section_id` is in any past mastered section. Soft copy on early ones ("Quick recap").
 - **Cross-branch pass condition**: non-blocking. Show right answers on miss, advance regardless.
 - **Lookup browser**: button on home opens a list of past sections + their theory. Read-only. Future content hidden. No replay-affects-mastery side effects.
 - **Content lives in DB**. No JSON branch files. App fetches on launch. **Online-required for v1** (with AsyncStorage warm cache for fast subsequent launches).
-- **Sections and questions on separate tables** with an m2m join (`question_sections`). One question can target one or many sections; review rounds use the m2m to pull cross-section pools.
+- **Sections and questions on separate tables**. Questions have a single `section_id` FK; the engine pulls cross-section recap material at runtime by querying `section_id ∈ mastered_set`. m2m deferred — can be added non-breakingly if multi-section recap questions become a real authoring need.
 - **Authoring flow**: seed script reads YAML/JSON source files → upserts into Supabase. Manual edits via Supabase Studio when needed.
 - **Existing user data nuked on cutover.** `review_log` and `user_concept_state` rows are test data; dropped along with the old schema.
 
@@ -166,11 +166,15 @@ create table public.sections (
 --     ...                                       -- author chooses length + levels
 --   ]
 -- Validator (Phase 1) enforces: index 0 is theory; remaining are practice
--- with level ∈ [1,4]; every (section_id, level) used has ≥1 question via m2m.
+-- with level ∈ [1,4]; every (section_id, level) used has ≥1 question
+-- with that section_id and cognitive_level.
 
--- Questions: independent pool. Targets one or many sections via m2m.
+-- Questions: independent pool. Each question belongs to one section
+-- (single FK). m2m is deferred — can be added non-breakingly if real
+-- multi-section recap questions become an authoring need.
 create table public.questions (
   id text primary key,                 -- q_<descriptive_name>
+  section_id text not null references public.sections(id) on delete cascade,
   type text not null check (type = 'mcq'),  -- discriminator for future types
   cognitive_level integer not null check (cognitive_level between 1 and 4),
   stem text not null,
@@ -181,48 +185,14 @@ create table public.questions (
   updated_at timestamptz not null default now()
 );
 
--- m2m: a question can serve multiple sections (review rounds pull via this).
--- cognitive_level is DENORMALIZED here so the hot runtime query
--- (give me 3 questions for section_id=X at level=N) resolves on a
--- single composite index without a join lookup.
-create table public.question_sections (
-  question_id text not null references public.questions(id) on delete cascade,
-  section_id  text not null references public.sections(id) on delete cascade,
-  cognitive_level smallint not null,        -- denormalized from questions.cognitive_level
-  primary key (section_id, question_id)
-);
+-- Composite tuned for the hot runtime query: 3 questions for
+-- section_id=X at level=N.
+create index questions_hot_idx on public.questions (section_id, cognitive_level);
 
--- Composite tuned for the hot query; section_id leads (equality, high selectivity).
-create index question_sections_hot_idx
-  on public.question_sections (section_id, cognitive_level, question_id);
-
--- Reverse lookup: "which sections is this question in?" (used by lookup UI / cross-branch).
-create index question_sections_question_idx
-  on public.question_sections (question_id);
-
--- pg_jsonschema CHECK constraint to enforce sections.nodes shape at the DB layer.
--- Defense-in-depth on top of the seed-script validator.
-create extension if not exists pg_jsonschema;
-
-alter table public.sections
-  add constraint sections_nodes_shape check (
-    json_matches_schema(
-      '{
-        "type":"array",
-        "minItems": 1,
-        "items":{
-          "oneOf":[
-            {"type":"object","required":["kind"],
-             "properties":{"kind":{"const":"theory"}}},
-            {"type":"object","required":["kind","level"],
-             "properties":{"kind":{"const":"practice"},
-                           "level":{"type":"integer","minimum":1,"maximum":4}}}
-          ]
-        }
-      }'::json,
-      nodes
-    )
-  );
+-- JSON shape validation lives in scripts/seed/schema.ts (Zod) — the
+-- pg_jsonschema CHECK constraint was dropped because the extension
+-- isn't enabled by default on Supabase projects, and Zod runs before
+-- any insert anyway.
 
 -- Curriculum meta — single-row table holding the current content hash.
 -- Seed script writes the hash; client checks meta before refetching content.
@@ -235,16 +205,13 @@ insert into public.curriculum_meta (id, content_hash) values (1, '') on conflict
 
 -- Public-read RLS for content tables (auth required, no per-user filter).
 -- Wrap auth.uid() in (select ...) so the planner runs it once per statement.
-alter table public.sections          enable row level security;
-alter table public.questions         enable row level security;
-alter table public.question_sections enable row level security;
-alter table public.curriculum_meta   enable row level security;
+alter table public.sections        enable row level security;
+alter table public.questions       enable row level security;
+alter table public.curriculum_meta enable row level security;
 
 create policy "sections readable" on public.sections
   for select to authenticated using (true);
 create policy "questions readable" on public.questions
-  for select to authenticated using (true);
-create policy "question_sections readable" on public.question_sections
   for select to authenticated using (true);
 create policy "curriculum_meta readable" on public.curriculum_meta
   for select to authenticated using (true);
@@ -351,8 +318,7 @@ erDiagram
   profiles ||--o{ user_section_state : has
   profiles ||--o{ review_log : writes
   sections ||--o{ user_section_state : tracked_by
-  sections ||--o{ question_sections : tagged_in
-  questions ||--o{ question_sections : tags
+  sections ||--o{ questions : owns
   questions ||--o{ review_log : answered_in
 
   sections {
@@ -366,17 +332,13 @@ erDiagram
 
   questions {
     text id PK
+    text section_id FK
     text type
     int cognitive_level
     text stem
     jsonb options
     int correct_index
     text explanation
-  }
-
-  question_sections {
-    text question_id PK_FK
-    text section_id PK_FK
   }
 
   user_path_state {
@@ -406,19 +368,19 @@ erDiagram
 
 ```
 content/
-  sections.yaml          ← one entry per section; ordered list
-  questions.yaml         ← one entry per question, with target_section_ids[]
+  *.yaml                 ← any number of files; each can hold sections:, questions:, or both
 
-scripts/
-  seed-content.ts        ← reads YAML, validates, upserts to Supabase
-  validate-content.ts    ← schema + invariant checks (runs before seed)
+scripts/seed/
+  index.ts               ← entry: globs content/**/*.yaml, validates, upserts
+  schema.ts validate.ts  ← Zod + cross-ref + coverage checks
+  upsert.ts hash.ts drift.ts env.ts
 ```
 
 Seed script behavior:
-- Read both YAML files
-- Validate: every section has ≥1 question per (section_id, level) for levels 1–4 via the m2m
+- Glob `content/**/*.yaml` and merge `sections:` / `questions:` arrays from every file
+- Validate: every (section_id, level) referenced in `section.nodes` has ≥1 question with that `section_id` and `cognitive_level`
 - Upsert: idempotent by `id` (insert or update, never duplicate)
-- Soft-deletion: questions/sections present in DB but absent from YAML are flagged in the seed report — not auto-deleted (manual cleanup via Studio)
+- Soft-deletion: questions/sections present in DB but absent from YAML are flagged in the drift report — not auto-deleted (manual cleanup via Studio)
 
 Validation (server-side, before seed):
 - Section ids match `^s_[a-z0-9_]+$`
@@ -426,8 +388,8 @@ Validation (server-side, before seed):
 - Sections have unique `ordinal`
 - Each section has `body_blocks: [{title, body}, ...]` non-empty
 - Each section has `nodes: [...]` with `nodes[0].kind === "theory"` and every subsequent entry `{kind: "practice", level: 1..4}`
-- For every (section_id, level) referenced in `section.nodes`, the m2m has ≥1 question at that level (**hard floor**; aspirational is ≥3 so re-attempts vary)
-- Every question's `target_section_ids` reference existing sections
+- For every (section_id, level) referenced in `section.nodes`, ≥1 question exists with that `section_id` and `cognitive_level` (**hard floor**; aspirational is ≥3 so re-attempts vary)
+- Every question's `section_id` references an existing section
 - Every question has 4 options and `correct_index ∈ [0,3]`
 - Every question has `cognitive_level ∈ [1,4]`
 
@@ -515,7 +477,7 @@ Order respects dependencies. **Phases 0–1 must land before content authoring s
 - [x] `content/sections.yaml` and `content/questions.yaml` formats specified — one example fixture committed (`s_salt_purposes` with theory + L1 + L2 + 3 questions).
 - [x] `scripts/seed/{index, env, schema, validate, hash, upsert, drift}.ts`: reads YAML, validates (Zod + cross-refs + coverage), computes content hash, upserts via service-role, reports drift.
 - [x] `pnpm seed` and `pnpm validate` package scripts. Validate-only path lazy-imports the writer modules so it runs without a service-role key in scope (CI-friendly).
-- [x] Authoring rules updated in `content/content_generation_rules.md`: section-as-unit, author-declared `section.nodes`, m2m question targeting, L1–L4 ladder, coverage floor.
+- [x] Authoring rules updated in `content/content_generation_rules.md`: section-as-unit, author-declared `section.nodes`, single-FK question targeting, L1–L4 ladder, coverage floor.
 - [x] Service-role key loaded from `.env.local` via `dotenv/config`. `.gitignore` already covers `.env*.local`.
 - [ ] Seed initial content: ~5 sections + their questions. **Open** — content authoring is yours; the example fixture is enough to verify the pipeline.
 
@@ -547,6 +509,7 @@ sections:
 # content/questions.yaml
 questions:
   - id: q_salt_purposes_seasoning_meaning
+    section_id: s_salt_purposes
     cognitive_level: 1
     stem: What does seasoning usually mean in cooking?
     options:
@@ -558,55 +521,35 @@ questions:
     explanation: |
       Seasoning means adjusting flavor so food tastes balanced and clear.
       Salt is the main tool, but the goal is balance, not saltiness.
-    target_section_ids: [s_salt_purposes]
 ```
+
+Each YAML file under `content/` can hold any combination of `sections:` and `questions:` keys at the top level — the seed script globs every `*.yaml` and merges. Per-topic batches (one file with the section + its questions) are the recommended layout.
 
 Seed skeleton:
 
 ```ts
 // scripts/seed/index.ts
-import "dotenv/config";
-import { readFile } from "node:fs/promises";
-import { parse } from "yaml";
+const merged = await loadAndMergeContent();              // globs content/**/*.yaml
+const { issues, content } = validateAll(merged);
+if (issues.some(i => i.level === "error")) process.exit(1);
 
-const sections  = parse(await readFile("content/sections.yaml", "utf8"));
-const questions = parse(await readFile("content/questions.yaml", "utf8"));
-
-const issues = validateAll({ sections, questions });
-reportAndExit(issues);                                          // exits 1 on errors
-
-await upsertSections(sections.sections);
-await upsertQuestions(questions.questions);
-await reconcileQuestionSections(buildPairs(questions.questions),
-                                questions.questions.map(q => q.id));
-await writeContentHash(hashOf(sections, questions));            // updates curriculum_meta
-await reportDrift({ sections: ids(sections), questions: ids(questions) });
-
-// Idempotent upsert; { onConflict: "id" } makes reruns safe.
-export async function upsertSections(rows) {
-  const { error } = await db.from("sections").upsert(rows, { onConflict: "id" });
-  if (error) throw error;
-}
-
-// m2m: scoped delete-then-insert. Cleaner than compare-and-patch for <10k pairs.
-// Each pair carries cognitive_level (denormalized from questions for hot-path index).
-export async function reconcileQuestionSections(pairs, questionIds) {
-  await db.from("question_sections").delete().in("question_id", questionIds);
-  if (pairs.length) await db.from("question_sections").insert(pairs);
-}
+await upsertSections(content.sections);
+await upsertQuestions(content.questions);                // section_id is part of each row
+await writeContentHash(hashOf(content));                 // updates curriculum_meta
+await reportDrift({ sections: ids(content.sections), questions: ids(content.questions) });
 ```
 
 Exit codes: `0` clean, `1` validation errors, `2` env/IO errors. All diagnostics on stderr. Errors use Zod v4's `z.prettifyError()` for formatted output.
 
 Drift detection compares YAML ids to DB ids and warns (never auto-deletes — drift usually means a renamed id with FK references in user state).
 
-Transactions: supabase-js has no client-side transaction primitive. v1 strategy: order operations by FK dependency (sections → questions → m2m → meta) and accept partial success. Reruns are idempotent. Move to a Postgres function (`rpc("seed_content", ...)`) only if FK-ordering pain emerges.
+Transactions: supabase-js has no client-side transaction primitive. v1 strategy: order operations by FK dependency (sections → questions → meta) and accept partial success. Reruns are idempotent. Move to a Postgres function (`rpc("seed_content", ...)`) only if FK-ordering pain emerges.
 
 **Success criteria**: `pnpm validate` passes. `pnpm seed` writes to the dev Supabase instance. Querying `select * from sections order by ordinal` returns the seeded rows.
 
 #### Phase 2: Content fetch + cache (mobile)
 
-- `apps/mobile/src/shared/content/fetch.ts`: typed Supabase queries returning `Section[]`, `Question[]`, m2m as a `Map<section_id, Array<{question_id, cognitive_level}>>`.
+- `apps/mobile/src/shared/content/fetch.ts`: typed Supabase queries returning `Section[]` and `Question[]`. Build a `Map<section_id, Map<level, Question[]>>` index in the store for the hot practice-pool query.
 - `apps/mobile/src/shared/content/store.ts`: Zustand store + `boot()` action (not a hook — runs once at app start, not per-mount).
 - `apps/mobile/src/shared/content/hooks.ts`: selector hooks `useSection(id)`, `useQuestionsForLevel(section_id, level)`, etc.
 - Boot wiring in `apps/mobile/app/_layout.tsx`: status-driven gate. Render `<Stack/>` only when `status === 'ready'`; render `<OfflineGate/>` when `status === 'gated'`.
@@ -872,7 +815,7 @@ home (Continue tap)
 
 1. **Fresh user golden path**: sign in → home shows first theory node → tap Continue → /session renders TheoryNode → tap "Done reading" → reward → back to home → path window now shows current = practice L1.
 2. **Practice fail + retry**: at practice L2 with a 3-item L2 pool, deliberately answer 1 wrong → fail screen shows correct answers → tap Retry → batch re-pulls (potentially same items, accepted) → answer all 3 correct → advance.
-3. **Section completion + cross-branch insertion**: complete sections 1 and 2 → next node is a synthetic cross_branch with 3 questions whose m2m includes sections 1 or 2 → answer some wrong → cross_branch advances regardless → next node is theory of section 3.
+3. **Section completion + cross-branch insertion**: complete sections 1 and 2 → next node is a synthetic cross_branch with 3 questions whose `section_id` is in {section 1, section 2} → answer some wrong → cross_branch advances regardless → next node is theory of section 3.
 4. **Curriculum complete**: complete final practice node of last section → terminal screen with browse-only CTA → tap → lookup browser opens.
 5. **Multi-device**: complete node A on device 1 (server upsert succeeds). Open device 2 → home reflects post-A position. Complete node B on device 2 → device 1 next launch reflects post-B position.
 6. **Offline complete + sync**: airplane mode → complete node → reward fires → local position advances → re-enable network → on next render, server upsert flushes from queue.
@@ -927,7 +870,7 @@ home (Continue tap)
 |---|---|---|---|
 | Content authoring blocked on schema lock | Medium | High | Land Phase 0 + 1 first. The YAML format is the contract for content authors. |
 | Existing dev users land on broken state after cutover | Low | Medium | Drop + recreate is a clean cut. Test users re-sign-in get a fresh `user_path_state` row. |
-| Cross-branch m2m pool has gaps | Medium | Low | Validator floor: every section needs ≥1 question per level. Cross-branch pool is the union of mastered sections' questions; non-blocking on miss. |
+| Cross-branch pool has gaps | Medium | Low | Validator floor: every section needs ≥1 question at every level used in `section.nodes`. Cross-branch pool is the union of mastered sections' questions (by `section_id`); non-blocking on miss. |
 | Stale-while-revalidate cache shows old content | Low | Low | Acceptable for v1. Optional v1.1: bump a `content_version` key on every seed and force-refresh when local version differs. |
 | Polymorphic renderer over-engineered for v1's MCQ-only reality | Low | Low | Discriminated-union dispatch is ~20 lines. Cost is trivial; payoff arrives at the first non-MCQ node type. |
 | Online-required gate frustrates users with intermittent connectivity | Medium | Medium | Once cache is populated (after the first online launch), warm starts work offline. Only the very first launch demands network. |
@@ -959,7 +902,7 @@ These survive into implementation; flagging now so they don't ambush a phase.
 
 ## Documentation plan
 
-- Update `content/content_generation_rules_v4.md` with the new section-as-unit format + author-declared `section.nodes` sequence + L1–L4 cap + m2m question targeting (Phase 1).
+- Update `content/content_generation_rules.md` with the new section-as-unit format + author-declared `section.nodes` sequence + L1–L4 cap + single-FK question targeting (Phase 1, done).
 - Update `apps/mobile/CLAUDE.md` (or root `CLAUDE.md`) with the new layout under `apps/mobile/app/session/` and `apps/mobile/src/features/session/` (Phase 8).
 - Mark A.6 Phase 5 (Review tab) as superseded in its plan frontmatter (Phase 8).
 - Update v1 plan home-screen section to point at this plan (Phase 8).
@@ -969,7 +912,7 @@ These survive into implementation; flagging now so they don't ambush a phase.
 ### Origin
 
 - **Brainstorm document:** [docs/brainstorms/2026-05-07-main-screen-and-core-loop-brainstorm.md](../brainstorms/2026-05-07-main-screen-and-core-loop-brainstorm.md). Key decisions carried forward: linear curriculum + no Review tab, polymorphic node renderer, sequential mastery gates, cross-branch every 2 sections, no-numbers home, always-celebratory rewards.
-- **Planning conversation refinements:** schema pivot to DB-backed sections + questions m2m, cognitive ladder cap at L1–L4, author-declared `section.nodes` sequence (variable per section), branches demoted to UI metadata, existing user data nuked, content fetch online-required with warm cache.
+- **Planning conversation refinements:** schema pivot to DB-backed sections + questions (single-FK, m2m deferred), cognitive ladder cap at L1–L4, author-declared `section.nodes` sequence (variable per section), branches demoted to UI metadata, existing user data nuked, content fetch online-required with warm cache.
 
 ### Internal references
 

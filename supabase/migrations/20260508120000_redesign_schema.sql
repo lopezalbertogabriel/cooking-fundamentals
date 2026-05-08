@@ -7,7 +7,8 @@
 -- Replaces them with a section-shaped schema:
 --   sections           — curriculum unit (theory + author-declared node sequence)
 --   questions          — independent question pool
---   question_sections  — m2m, with denormalized cognitive_level for hot-path queries
+--   questions          — section_id is a single FK (m2m deferred until a real
+--                        multi-section authoring need shows up)
 --   curriculum_meta    — singleton row holding content_hash for cache invalidation
 --   user_path_state    — per-user current node + cross-branch counter
 --   user_section_state — per-user section mastery
@@ -61,6 +62,7 @@ create table public.sections (
 
 create table public.questions (
   id              text primary key,                -- q_<descriptive_name>
+  section_id      text not null references public.sections(id) on delete cascade,
   type            text not null check (type = 'mcq'),
   cognitive_level smallint not null check (cognitive_level between 1 and 4),
   stem            text not null,
@@ -71,20 +73,10 @@ create table public.questions (
   updated_at      timestamptz not null default now()
 );
 
--- m2m. cognitive_level is denormalized so the hot runtime query
--- (3 questions for section_id = X at level = N) is a single composite
--- index scan, no join lookup.
-create table public.question_sections (
-  question_id     text not null references public.questions(id) on delete cascade,
-  section_id      text not null references public.sections(id)  on delete cascade,
-  cognitive_level smallint not null,
-  primary key (section_id, question_id)
-);
-
-create index question_sections_hot_idx
-  on public.question_sections (section_id, cognitive_level, question_id);
-create index question_sections_question_idx
-  on public.question_sections (question_id);
+-- Hot runtime query: 3 questions for section_id = X at level = N.
+-- Composite index covers it in one scan.
+create index questions_hot_idx
+  on public.questions (section_id, cognitive_level);
 
 -- Singleton row holding the current content hash. Seed script writes
 -- this; client checks meta before refetching the full curriculum.
@@ -146,17 +138,14 @@ create index review_log_user_section_correct_idx
 -- statement instead of once per row.
 -- ─────────────────────────────────────────────────────────────────
 
-alter table public.sections          enable row level security;
-alter table public.questions         enable row level security;
-alter table public.question_sections enable row level security;
-alter table public.curriculum_meta   enable row level security;
+alter table public.sections        enable row level security;
+alter table public.questions       enable row level security;
+alter table public.curriculum_meta enable row level security;
 
 create policy "sections readable by authed"
   on public.sections for select to authenticated using (true);
 create policy "questions readable by authed"
   on public.questions for select to authenticated using (true);
-create policy "question_sections readable by authed"
-  on public.question_sections for select to authenticated using (true);
 create policy "curriculum_meta readable by authed"
   on public.curriculum_meta for select to authenticated using (true);
 -- No insert/update/delete policies — only service_role writes (RLS-bypass).

@@ -88,7 +88,7 @@ async function main(): Promise<void> {
   // Lazy-import the writer modules so `pnpm validate` runs without a
   // service-role key in scope. upsert.ts pulls in env.ts which exits
   // on missing SUPABASE_* vars — fine for `pnpm seed`, fatal for CI.
-  const { upsertSections, upsertQuestions, reconcileQuestionSections, writeContentHash } =
+  const { upsertSections, upsertQuestions, writeContentHash } =
     await import("./upsert.js");
   const { detectDrift, reportDrift } = await import("./drift.js");
 
@@ -99,9 +99,6 @@ async function main(): Promise<void> {
 
   process.stderr.write(`→ upserting ${questions.length} question(s)\n`);
   await upsertQuestions(questions);
-
-  process.stderr.write(`→ reconciling question_sections m2m\n`);
-  await reconcileQuestionSections(questions);
 
   const hash = contentHash(sections, questions);
   process.stderr.write(`→ writing content hash ${hash} to curriculum_meta\n`);

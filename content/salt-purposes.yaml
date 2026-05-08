@@ -43,8 +43,7 @@ questions:
     explanation: |
       Seasoning means adjusting flavor so food tastes balanced and clear.
       Salt is the main tool, but the goal is balance, not saltiness.
-    target_section_ids:
-      - s_salt_purposes
+    section_id: s_salt_purposes
 
   - id: q_salt_purposes_flat_diagnosis
     cognitive_level: 1
@@ -59,8 +58,7 @@ questions:
       Flat almost always means under-salted. Acid and time can help,
       but the first thing to try is a tiny pinch of salt — taste, then
       adjust again.
-    target_section_ids:
-      - s_salt_purposes
+    section_id: s_salt_purposes
 
   - id: q_salt_purposes_pick_dish_for_pinch
     cognitive_level: 2
@@ -75,5 +73,4 @@ questions:
       A long-simmered stew usually needs a small adjustment at the end —
       flavors mute as they cook. The chip is already salted; ice water has
       nothing to balance; chocolate's bitterness is intentional.
-    target_section_ids:
-      - s_salt_purposes
+    section_id: s_salt_purposes

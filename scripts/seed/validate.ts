@@ -52,18 +52,16 @@ export function validateAll(raw: {
   const sections = sectionsResult.data.sections;
   const questions = questionsResult.data.questions;
 
-  // Cross-ref: target_section_ids → existing section.
+  // Cross-ref: question.section_id → existing section.
   const sectionIds = new Set(sections.map((s) => s.id));
   for (const q of questions) {
-    for (const sid of q.target_section_ids) {
-      if (!sectionIds.has(sid)) {
-        issues.push({
-          file: "questions.yaml",
-          path: `${q.id}.target_section_ids`,
-          message: `references unknown section ${sid}`,
-          level: "error",
-        });
-      }
+    if (!sectionIds.has(q.section_id)) {
+      issues.push({
+        file: "questions.yaml",
+        path: `${q.id}.section_id`,
+        message: `references unknown section ${q.section_id}`,
+        level: "error",
+      });
     }
   }
 
@@ -71,14 +69,12 @@ export function validateAll(raw: {
   // Build a lookup once: Map<section_id, Map<level, count>>.
   const coverage = new Map<string, Map<number, number>>();
   for (const q of questions) {
-    for (const sid of q.target_section_ids) {
-      let bySection = coverage.get(sid);
-      if (!bySection) {
-        bySection = new Map();
-        coverage.set(sid, bySection);
-      }
-      bySection.set(q.cognitive_level, (bySection.get(q.cognitive_level) ?? 0) + 1);
+    let bySection = coverage.get(q.section_id);
+    if (!bySection) {
+      bySection = new Map();
+      coverage.set(q.section_id, bySection);
     }
+    bySection.set(q.cognitive_level, (bySection.get(q.cognitive_level) ?? 0) + 1);
   }
 
   for (const s of sections) {

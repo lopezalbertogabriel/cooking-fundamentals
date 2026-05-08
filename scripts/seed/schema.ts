@@ -55,12 +55,16 @@ export const SectionsFile = z.object({
 
 const Question = z.object({
   id: QuestionId,
+  // Single section FK. Cross-branch ◆ pulls questions where section_id
+  // is in the user's mastered set — no need for multi-targeting in v1.
+  // (m2m deferred; the table is additive if real multi-section recap
+  // questions become a use case.)
+  section_id: SectionId,
   cognitive_level: CognitiveLevel,
   stem: z.string().min(1).max(200),
   options: z.array(z.string().min(1)).length(4),
   correct_index: z.number().int().min(0).max(3),
   explanation: z.string().min(1),
-  target_section_ids: z.array(SectionId).min(1),
 });
 
 export const QuestionsFile = z.object({
