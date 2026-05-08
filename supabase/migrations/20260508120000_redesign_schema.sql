@@ -17,11 +17,23 @@
 -- See plan: docs/plans/2026-05-07-feat-main-screen-and-core-loop-redesign-plan.md
 
 -- ─────────────────────────────────────────────────────────────────
--- 0. Drop the old shape. Order respects FKs.
+-- 0. Idempotent drops. Covers both the old shape (concept-based) and
+-- the new shape (in case the migration is reverted + re-applied while
+-- iterating in dev). Order respects FKs.
 -- ─────────────────────────────────────────────────────────────────
 
+-- New shape (drop if a prior version of this migration created them).
+drop table if exists public.review_log         cascade;
+drop table if exists public.user_section_state cascade;
+drop table if exists public.user_path_state    cascade;
+drop table if exists public.question_sections  cascade;
+drop table if exists public.questions          cascade;
+drop table if exists public.sections           cascade;
+drop table if exists public.curriculum_meta    cascade;
+drop function if exists public.set_updated_at();
+
+-- Old shape (concept-based; only present on a fresh-from-main DB).
 drop table if exists public.lesson_completion;
-drop table if exists public.review_log;
 drop table if exists public.user_concept_state;
 
 -- ─────────────────────────────────────────────────────────────────
