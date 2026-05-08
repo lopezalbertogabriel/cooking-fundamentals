@@ -616,43 +616,15 @@ export const useCurriculum = create<CurriculumState>((set, get) => ({
 
 #### Phase 3: Path engine + state
 
-- `apps/mobile/src/features/learning/path.ts`: `buildRuntimeSequence()`, `nextNode()`, `advance()`.
-- `apps/mobile/src/features/learning/pathStore.ts`: Zustand-backed store with optimistic local advance + outbox for server upsert. NetInfo + AppState listeners flush the outbox on connectivity / focus regain.
-- `apps/mobile/src/features/learning/mastery.ts`: section-shaped mastery rule. Passing the section's last practice node writes `user_section_state.mastered_at`.
+- [x] `apps/mobile/src/features/learning/path.ts`: pure engine — `sectionNodeId`/`crossBranchNodeId` encoders, `parseNodeId` decoder, `getCurrentRuntimeNode`, `advanceFrom` (returns `{nextNodeId, newSectionsSinceCb, masteredSectionId}`), `initialNodeId`. Runtime descriptors don't carry questions; renderer (Phase 4) resolves via content hooks.
+- [x] `apps/mobile/src/features/learning/pathStore.ts`: Zustand store + outbox. State: `status`, `currentNodeId`, `sectionsSinceCrossBranch`, `masteredSectionIds: Set`, `outbox`. Actions: `bootstrap(userId)`, `advance()`, `flushOutbox()`. Optimistic local update + queued upserts (latest path-write wins; mastery dedupes by section_id). NetInfo + AppState retry triggers wired at module load.
+- [x] `apps/mobile/src/features/learning/usePath.ts`: selector hooks (`usePathStatus`, `useCurrentNodeId`, `useCurrentRuntimeNode`, `useMasteredSections`, `useIsSectionMastered`).
+- [x] Mastery rule lives inside `advanceFrom`. Passing the section's last practice node returns a `masteredSectionId`; the store queues the `user_section_state.mastered_at` write.
+- [x] Bootstrap: on first sign-in with no `user_path_state` row, write `current_node_id = sectionNodeId(first_section.id, 0)`. Returning users hydrate from server.
+- [x] `<PathGate>` in `apps/mobile/app/_layout.tsx` runs after ContentGate, gates render until path state hydrates.
+- [x] Phase 3 debug home: shows current node descriptor + mastered count + a "Pretend I passed this" button so the engine is exercisable without a renderer.
 
-```ts
-// pathStore.ts — outbox skeleton (advance is fire-and-forget; retries on its own)
-type Pending = { id: string; userId: string; nodeId: string; ts: number };
-
-export const usePath = create<PathState>()(persist((set, get) => ({
-  currentNodeId: null,
-  outbox: [] as Pending[],
-
-  advance: (nodeId) => {
-    set({ currentNodeId: nodeId });
-    set({ outbox: [...get().outbox, {
-      id: crypto.randomUUID(), userId: getUserId(), nodeId, ts: Date.now(),
-    }]});
-    void get().flushOutbox();
-  },
-
-  flushOutbox: async () => {
-    const { outbox } = get();
-    if (outbox.length === 0) return;
-    const latest = outbox[outbox.length - 1];                       // older nodeIds are superseded
-    const { error } = await supabase.from('user_path_state').upsert(
-      { user_id: latest.userId, current_node_id: latest.nodeId, updated_at: new Date(latest.ts).toISOString() },
-      { onConflict: 'user_id' },
-    );
-    if (!error) set({ outbox: [] });
-  },
-}), { name: 'path', storage: createJSONStorage(() => AsyncStorage) }));
-
-// Wire retry triggers once at module load:
-NetInfo.addEventListener(s => { if (s.isConnected) usePath.getState().flushOutbox(); });
-AppState.addEventListener('change', s => { if (s === 'active') usePath.getState().flushOutbox(); });
-```
-- Bootstrap: on first sign-in post-deploy with no `user_path_state` row, write `current_node_id = "n_<first_section.id>_0"` (the theory node).
+Added dep: `@react-native-community/netinfo@11.4.1`.
 
 **Success criteria**: completing a section's last practice node writes `user_section_state.mastered_at`. Cross-branch fires after every 2 mastered sections. Advance is idempotent under retry.
 

@@ -3,6 +3,7 @@ import { useEffect } from "react";
 
 import { AuthProvider, useAuth } from "@/src/features/auth/AuthContext";
 import { OfflineGate } from "@/src/features/content/OfflineGate";
+import { usePathStore } from "@/src/features/learning/pathStore";
 import { useContentStore } from "@/src/shared/content/store";
 
 // Routes a signed-out user is allowed to be on. Anything else redirects to
@@ -52,18 +53,43 @@ function ContentGate({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+// Once content is ready and we have a session, hydrate the user's path
+// state from Supabase. New users get a fresh row at the first node;
+// returning users land where they left off. Renderers below this gate
+// can rely on usePathStore being populated.
+function PathGate({ children }: { children: React.ReactNode }) {
+  const { session } = useAuth();
+  const userId = session?.user?.id ?? null;
+  const status = usePathStore((s) => s.status);
+  const bootstrap = usePathStore((s) => s.bootstrap);
+
+  useEffect(() => {
+    if (!userId || status !== "idle") return;
+    void bootstrap(userId);
+  }, [userId, status, bootstrap]);
+
+  // No session — content gate handled it; we just pass through.
+  if (!userId) return <>{children}</>;
+  if (status === "idle" || status === "bootstrapping") return null;
+  // 'error' falls through to children for now — Phase 5 may add a
+  // dedicated error screen if it becomes a real footgun.
+  return <>{children}</>;
+}
+
 export default function RootLayout() {
   return (
     <AuthProvider>
       <AuthGate>
         <ContentGate>
-          <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="index" />
-            <Stack.Screen name="sign-in" />
-            <Stack.Screen name="auth/callback" />
-            <Stack.Screen name="dev/kitchen-sink" options={{ headerShown: true }} />
-            <Stack.Screen name="lesson/[id]" options={{ headerShown: true }} />
-          </Stack>
+          <PathGate>
+            <Stack screenOptions={{ headerShown: false }}>
+              <Stack.Screen name="index" />
+              <Stack.Screen name="sign-in" />
+              <Stack.Screen name="auth/callback" />
+              <Stack.Screen name="dev/kitchen-sink" options={{ headerShown: true }} />
+              <Stack.Screen name="lesson/[id]" options={{ headerShown: true }} />
+            </Stack>
+          </PathGate>
         </ContentGate>
       </AuthGate>
     </AuthProvider>
