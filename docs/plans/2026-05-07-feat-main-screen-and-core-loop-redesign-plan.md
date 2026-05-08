@@ -549,11 +549,16 @@ Transactions: supabase-js has no client-side transaction primitive. v1 strategy:
 
 #### Phase 2: Content fetch + cache (mobile)
 
-- `apps/mobile/src/shared/content/fetch.ts`: typed Supabase queries returning `Section[]` and `Question[]`. Build a `Map<section_id, Map<level, Question[]>>` index in the store for the hot practice-pool query.
-- `apps/mobile/src/shared/content/store.ts`: Zustand store + `boot()` action (not a hook — runs once at app start, not per-mount).
-- `apps/mobile/src/shared/content/hooks.ts`: selector hooks `useSection(id)`, `useQuestionsForLevel(section_id, level)`, etc.
-- Boot wiring in `apps/mobile/app/_layout.tsx`: status-driven gate. Render `<Stack/>` only when `status === 'ready'`; render `<OfflineGate/>` when `status === 'gated'`.
-- Pin `@react-native-async-storage/async-storage` at `2.2.0` in `package.json` (3.x is incompatible with SDK 54).
+- [x] `apps/mobile/src/shared/content/types.ts`: TS types for `Section`, `Question`, `SectionNode`, `QuestionIndex`.
+- [x] `apps/mobile/src/shared/content/fetch.ts`: typed Supabase queries (`fetchContentMeta`, `fetchSections`, `fetchQuestions`) + `indexQuestions(...)` helper.
+- [x] `apps/mobile/src/shared/content/cache.ts`: AsyncStorage helpers (`readCache`, `writeCache`, `clearCache`) keyed by `cache:curriculum:v1`.
+- [x] `apps/mobile/src/shared/content/store.ts`: Zustand store + `boot()` (idempotent, fires once) + `refresh()` (used by retry). Cheap-meta-check before full pull.
+- [x] `apps/mobile/src/shared/content/hooks.ts`: selector hooks (`useContentStatus`, `useAllSections`, `useSection`, `useQuestionsForLevel`, `useQuestionsForSections`).
+- [x] `apps/mobile/src/features/content/OfflineGate.tsx`: minimal "Connect to internet" screen with retry.
+- [x] Boot wiring in `apps/mobile/app/_layout.tsx`: `<ContentGate>` watches session, fires boot once authenticated, renders status-driven (`null` while hydrating, `<OfflineGate/>` when gated, `<Stack/>` when ready).
+- [x] Pinned `@react-native-async-storage/async-storage` at `2.2.0` (3.x is incompatible with SDK 54).
+- [x] Added `zustand@5` to mobile deps.
+- [x] Phase 2 smoke-test home renders section count + first section title + first L1 question stem.
 
 ```ts
 // apps/mobile/src/shared/content/store.ts (skeleton)
