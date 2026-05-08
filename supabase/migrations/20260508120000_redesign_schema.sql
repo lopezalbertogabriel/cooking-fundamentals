@@ -24,11 +24,24 @@ drop table if exists public.review_log;
 drop table if exists public.user_concept_state;
 
 -- ─────────────────────────────────────────────────────────────────
--- 1. Extensions used below.
+-- 1. updated_at trigger — hand-rolled so the migration carries no
+-- extension dependencies (pg_jsonschema and moddatetime aren't
+-- enabled by default on Supabase projects). JSON shape validation
+-- lives in the seed-script Zod schemas (scripts/seed/schema.ts) —
+-- the DB-level CHECK was defense-in-depth, not load-bearing.
 -- ─────────────────────────────────────────────────────────────────
 
-create extension if not exists pg_jsonschema;
-create extension if not exists moddatetime;
+create or replace function public.set_updated_at()
+returns trigger
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+begin
+  new.updated_at := now();
+  return new;
+end;
+$$;
 
 -- ─────────────────────────────────────────────────────────────────
 -- 2. Content tables (public-read, service-role write).
@@ -40,34 +53,10 @@ create table public.sections (
   branch       text,                               -- "salt" / "fat" / "acid" / "heat" — UI metadata
   title        text not null,
   body_blocks  jsonb not null,                     -- [{title, body}, ...]
-  nodes        jsonb not null,                     -- ordered node sequence (see CHECK below)
+  nodes        jsonb not null,                     -- ordered node sequence; shape validated by seed/Zod
   sources      text[] not null default '{}',
   created_at   timestamptz not null default now(),
-  updated_at   timestamptz not null default now(),
-
-  -- Shape-validate the node sequence at the DB layer (defense in depth on
-  -- top of the seed validator). First entry must be theory; subsequent
-  -- entries are practice with level ∈ [1,4].
-  constraint sections_nodes_shape check (
-    json_matches_schema(
-      '{
-        "type": "array",
-        "minItems": 1,
-        "items": {
-          "oneOf": [
-            { "type": "object", "required": ["kind"],
-              "properties": { "kind": { "const": "theory" } } },
-            { "type": "object", "required": ["kind", "level"],
-              "properties": {
-                "kind":  { "const": "practice" },
-                "level": { "type": "integer", "minimum": 1, "maximum": 4 }
-              } }
-          ]
-        }
-      }'::json,
-      nodes
-    )
-  )
+  updated_at   timestamptz not null default now()
 );
 
 create table public.questions (
@@ -75,19 +64,11 @@ create table public.questions (
   type            text not null check (type = 'mcq'),
   cognitive_level smallint not null check (cognitive_level between 1 and 4),
   stem            text not null,
-  options         jsonb not null,                  -- [string, string, string, string]
+  options         jsonb not null,                  -- 4-string array; shape validated by seed/Zod
   correct_index   smallint not null check (correct_index between 0 and 3),
   explanation     text not null,
   created_at      timestamptz not null default now(),
-  updated_at      timestamptz not null default now(),
-
-  -- Lock options to a 4-string array.
-  constraint questions_options_shape check (
-    json_matches_schema(
-      '{ "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "string", "minLength": 1 } }'::json,
-      options
-    )
-  )
+  updated_at      timestamptz not null default now()
 );
 
 -- m2m. cognitive_level is denormalized so the hot runtime query
@@ -214,25 +195,25 @@ create policy "review_log own insert" on public.review_log
 -- intentionally no update/delete policies (revoked above too).
 
 -- ─────────────────────────────────────────────────────────────────
--- 5. updated_at triggers via moddatetime.
+-- 5. updated_at triggers (using the hand-rolled function from §1).
 -- ─────────────────────────────────────────────────────────────────
 
-create trigger sections_updated_at
+create trigger sections_set_updated_at
   before update on public.sections
-  for each row execute procedure moddatetime(updated_at);
+  for each row execute function public.set_updated_at();
 
-create trigger questions_updated_at
+create trigger questions_set_updated_at
   before update on public.questions
-  for each row execute procedure moddatetime(updated_at);
+  for each row execute function public.set_updated_at();
 
-create trigger curriculum_meta_updated_at
+create trigger curriculum_meta_set_updated_at
   before update on public.curriculum_meta
-  for each row execute procedure moddatetime(updated_at);
+  for each row execute function public.set_updated_at();
 
-create trigger user_path_state_updated_at
+create trigger user_path_state_set_updated_at
   before update on public.user_path_state
-  for each row execute procedure moddatetime(updated_at);
+  for each row execute function public.set_updated_at();
 
-create trigger user_section_state_updated_at
+create trigger user_section_state_set_updated_at
   before update on public.user_section_state
-  for each row execute procedure moddatetime(updated_at);
+  for each row execute function public.set_updated_at();
