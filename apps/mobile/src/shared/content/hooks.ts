@@ -1,9 +1,13 @@
-// Selector hooks over the curriculum store. Use these from components
-// instead of pulling the whole store — Zustand re-renders only when
-// the selected slice changes.
+// Selector hooks over the curriculum store. Zustand uses Object.is for
+// selector equality, so each selector must return a stable reference
+// when the underlying data hasn't changed. Returning a fresh array
+// literal (e.g. `?? []`) on every call causes infinite re-renders.
 
 import { useContentStore } from "./store";
 import type { CognitiveLevel, Question, Section } from "./types";
+
+// Stable empty-array sentinel — reused so misses don't churn references.
+const EMPTY_QUESTIONS: readonly Question[] = Object.freeze([]);
 
 export function useContentStatus(): "idle" | "hydrating" | "ready" | "gated" {
   return useContentStore((s) => s.status);
@@ -23,17 +27,8 @@ export function useSection(id: string): Section | undefined {
 export function useQuestionsForLevel(
   sectionId: string,
   level: CognitiveLevel,
-): Question[] {
+): readonly Question[] {
   return useContentStore(
-    (s) => s.questionIndex.get(sectionId)?.get(level) ?? [],
+    (s) => s.questionIndex.get(sectionId)?.get(level) ?? EMPTY_QUESTIONS,
   );
-}
-
-// All questions whose section_id is in the given set — used by the
-// cross-branch ◆ selection logic in Phase 3.
-export function useQuestionsForSections(sectionIds: string[]): Question[] {
-  return useContentStore((s) => {
-    const set = new Set(sectionIds);
-    return s.questions.filter((q) => set.has(q.section_id));
-  });
 }
