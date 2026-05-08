@@ -113,10 +113,37 @@ export function validateAll(raw: {
     }
   }
 
+  // Id uniqueness — relevant once content is split across multiple
+  // YAML files (the seed script globs and merges, so the same id
+  // appearing in two files would otherwise silently last-write-wins).
+  detectDuplicateIds(sections, "section", "sections.yaml", issues);
+  detectDuplicateIds(questions, "question", "questions.yaml", issues);
+
   return {
     issues,
     content: { sections, questions },
   };
+}
+
+function detectDuplicateIds<T extends { id: string }>(
+  rows: T[],
+  kind: string,
+  file: string,
+  issues: Issue[],
+): void {
+  const seen = new Set<string>();
+  for (const row of rows) {
+    if (seen.has(row.id)) {
+      issues.push({
+        file,
+        path: row.id,
+        message: `duplicate ${kind} id ${row.id} — appears in more than one YAML file`,
+        level: "error",
+      });
+    } else {
+      seen.add(row.id);
+    }
+  }
 }
 
 function zodIssues(file: string, err: z.ZodError): Issue[] {

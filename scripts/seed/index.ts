@@ -10,7 +10,7 @@
 //
 // Exit codes: 0 clean, 1 validation errors, 2 env/IO errors.
 
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -21,27 +21,56 @@ import { reportIssues, validateAll } from "./validate.js";
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(SCRIPT_DIR, "../..");
-const SECTIONS_PATH = `${ROOT}/content/sections.yaml`;
-const QUESTIONS_PATH = `${ROOT}/content/questions.yaml`;
+const CONTENT_DIR = `${ROOT}/content`;
 
 const validateOnly = process.argv.includes("--validate-only");
 
+// Walks content/**/*.yaml. Each file can contain `sections:`, `questions:`,
+// or both. The merged result is validated as a single logical bundle.
+//
+// Files removed from disk do NOT cause DB deletions — upserts only write
+// rows present in the current YAML, and the m2m reconcile is scoped to
+// question_ids in the current payload. Drift is reported as a warning.
+async function loadAndMergeContent(): Promise<{
+  sections: unknown[];
+  questions: unknown[];
+  fileCount: number;
+}> {
+  const entries = await readdir(CONTENT_DIR, { recursive: true, withFileTypes: true });
+  const yamlFiles = entries
+    .filter((e) => e.isFile() && /\.ya?ml$/i.test(e.name))
+    .map((e) => `${e.parentPath}/${e.name}`);
+
+  const sections: unknown[] = [];
+  const questions: unknown[] = [];
+
+  for (const path of yamlFiles) {
+    const raw = await readFile(path, "utf8");
+    const parsed = parse(raw) as { sections?: unknown[]; questions?: unknown[] } | null;
+    if (!parsed || typeof parsed !== "object") continue;
+    if (Array.isArray(parsed.sections)) sections.push(...parsed.sections);
+    if (Array.isArray(parsed.questions)) questions.push(...parsed.questions);
+  }
+
+  return { sections, questions, fileCount: yamlFiles.length };
+}
+
 async function main(): Promise<void> {
-  let sectionsRaw: unknown;
-  let questionsRaw: unknown;
+  let merged: { sections: unknown[]; questions: unknown[]; fileCount: number };
   try {
-    [sectionsRaw, questionsRaw] = await Promise.all([
-      readFile(SECTIONS_PATH, "utf8").then(parse),
-      readFile(QUESTIONS_PATH, "utf8").then(parse),
-    ]);
+    merged = await loadAndMergeContent();
   } catch (err) {
     console.error(`✖ couldn't read YAML: ${err instanceof Error ? err.message : err}`);
     process.exit(2);
   }
 
+  process.stderr.write(
+    `→ loaded ${merged.fileCount} YAML file(s) — ${merged.sections.length} section(s), ${merged.questions.length} question(s)\n`,
+  );
+
   const { issues, content } = validateAll({
-    sections: sectionsRaw,
-    questions: questionsRaw,
+    sections: { sections: merged.sections },
+    questions: { questions: merged.questions },
   });
 
   if (issues.length > 0) {
