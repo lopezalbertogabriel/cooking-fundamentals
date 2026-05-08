@@ -630,14 +630,15 @@ Added dep: `@react-native-community/netinfo@11.4.1`.
 
 #### Phase 4: Polymorphic node renderer (replaces lesson player)
 
-- New route: `apps/mobile/app/session/index.tsx` (no `[id]` param — path state drives content).
-- Components:
-  - `apps/mobile/src/features/session/TheoryNode.tsx` — Liven-style progressive `body_blocks` reveal
-  - `apps/mobile/src/features/session/PracticeNode.tsx` — 3-question batch, all-correct gate, retry with re-pull
-  - `apps/mobile/src/features/session/CrossBranchNode.tsx` — 3-question batch, non-blocking, advances on submit regardless
-- `apps/mobile/src/features/lesson/MCQ.tsx` survives, embedded by Practice + CrossBranch nodes.
-- Old `apps/mobile/app/lesson/[id].tsx` route → kept as a redirect to `/session` (Phase 8 deletes it).
-- New attempt logging: `submitAttempt(question_id, section_id, cognitive_level, correct, ...)`.
+- [x] New route: `apps/mobile/app/session/index.tsx` (no `[id]` param — path state drives content).
+- [x] Components:
+  - [x] `apps/mobile/src/features/session/MCQ.tsx` — single question display (selected/submitted state, green/red tint, explanation card).
+  - [x] `apps/mobile/src/features/session/TheoryNode.tsx` — Liven-style progressive `body_blocks` reveal.
+  - [x] `apps/mobile/src/features/session/PracticeNode.tsx` — 3-question batch, all-correct gate, retry with fresh shuffle from same pool.
+  - [x] `apps/mobile/src/features/session/CrossBranchNode.tsx` — 3-question batch from past mastered sections, non-blocking, advances regardless of correctness.
+- [x] Old `apps/mobile/app/lesson/[id].tsx` route → kept as a redirect to `/` from Phase 0 (Phase 8 deletes it entirely).
+- [x] New attempt logging: `submitAttempt({ attemptId, question, sectionId, correct, ... })` writes one row per question to `review_log`. Idempotent via composite PK; 23505 conflicts treated as success (replay-safe).
+- [x] Home updated: real "Continue" button routes to `/session`; debug "Pretend I passed" replaced.
 
 **Success criteria**: completing a node advances path state. Failing a practice node re-shows it with re-pulled questions. Cross-branch advances on submit regardless of correctness.
 

@@ -1,7 +1,9 @@
-// Phase 3 debug home — exposes the path engine via a "pretend pass"
-// button so you can walk the curriculum without a renderer. Real
-// path-window UI lands in Phase 5 (after the renderer in Phase 4).
+// Phase 4 home — Continue button routes into /session, which renders
+// the right node kind. Still a debug-style layout (current node info +
+// mastered count); Phase 5 replaces this with the proper path window
+// + Continue card.
 
+import { useRouter } from "expo-router";
 import { View } from "react-native";
 
 import { useAuth } from "@/src/features/auth/AuthContext";
@@ -18,32 +20,38 @@ import { Text } from "@/src/shared/ui/Text";
 import { space } from "@/src/shared/theme";
 
 export default function Index() {
+  const router = useRouter();
   const { session, signOut } = useAuth();
   const email = session?.user?.email ?? "";
   const sections = useAllSections();
   const current = useCurrentRuntimeNode();
   const mastered = useMasteredSections();
-  const advance = usePathStore((s) => s.advance);
   const lastError = usePathStore((s) => s.lastError);
+
+  const isComplete = current === null;
 
   return (
     <Screen scroll>
       <View style={{ alignItems: "center", gap: space.xs, marginBottom: space.xl }}>
         <Text variant="h1">Cooking Fundamentals</Text>
         <Text variant="body" muted>
-          Phase 3 debug
+          Phase 4 — playable loop
         </Text>
       </View>
 
       <Card style={{ gap: space.sm }}>
-        <Text variant="title">Current node</Text>
-        {current ? <CurrentNodeBody current={current} /> : <Text variant="body" muted>Curriculum complete (or no path state)</Text>}
+        <Text variant="title">{isComplete ? "Curriculum complete" : "Next up"}</Text>
+        {current ? <CurrentNodeBody current={current} /> : (
+          <Text variant="body" muted>
+            You’ve finished every section in v1.
+          </Text>
+        )}
       </Card>
 
       <Card style={{ gap: space.sm, marginTop: space.md }}>
-        <Text variant="title">Mastered sections</Text>
+        <Text variant="title">Progress</Text>
         <Text variant="body">
-          {mastered.size} / {sections.length}
+          {mastered.size} / {sections.length} sections mastered
         </Text>
         {mastered.size > 0 ? (
           <Text variant="small" muted>
@@ -62,7 +70,14 @@ export default function Index() {
       ) : null}
 
       <View style={{ marginTop: space.xl, gap: space.sm }}>
-        <Button label="Pretend I passed this node" onPress={advance} disabled={!current} />
+        {!isComplete ? (
+          <Button
+            label="Continue"
+            size="lg"
+            fullWidth
+            onPress={() => router.push("/session")}
+          />
+        ) : null}
         <Button label="Sign out" variant="ghost" onPress={signOut} />
       </View>
 
@@ -76,16 +91,14 @@ export default function Index() {
 function CurrentNodeBody({
   current,
 }: {
-  current: ReturnType<typeof useCurrentRuntimeNode>;
+  current: NonNullable<ReturnType<typeof useCurrentRuntimeNode>>;
 }) {
-  if (!current) return null;
-
   if (current.kind === "theory") {
     return (
       <>
         <Text variant="body">Theory: {current.section.title}</Text>
         <Text variant="small" muted>
-          id: {current.id}
+          Read through the theory to unlock practice.
         </Text>
       </>
     );
@@ -98,8 +111,8 @@ function CurrentNodeBody({
           Practice L{current.level}: {current.section.title}
         </Text>
         <Text variant="small" muted>
-          id: {current.id}
-          {current.isLastInSection ? " · last in section" : ""}
+          Three questions, all correct to advance.
+          {current.isLastInSection ? " Last node before the section is mastered." : ""}
         </Text>
       </>
     );
@@ -107,9 +120,9 @@ function CurrentNodeBody({
 
   return (
     <>
-      <Text variant="body">Cross-branch recap</Text>
+      <Text variant="body">Quick recap</Text>
       <Text variant="small" muted>
-        id: {current.id} · after {current.afterSectionId}
+        Three questions mixing what you’ve already learned. Non-blocking.
       </Text>
     </>
   );
