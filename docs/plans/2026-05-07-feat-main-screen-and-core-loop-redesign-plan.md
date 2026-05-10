@@ -644,12 +644,11 @@ Added dep: `@react-native-community/netinfo@11.4.1`.
 
 #### Phase 5: Home screen + path window
 
-- Replace `apps/mobile/app/index.tsx`:
-  - Path window: render past 2 / current / future 2 (or fewer near edges) from the runtime sequence + path position. Greyed glyphs for future, full-color for past, highlighted for current.
-  - Continue card: subtitle = node title + estimated time. Tap → `/session`.
-  - Lookup button (UI placement is a Phase 5 design detail).
-  - No streak chip.
-- Remove all references to `useCompletedLessons` and the deleted concept-shaped helpers.
+- [x] `apps/mobile/src/features/learning/pathWindow.ts`: pure helper — `buildSectionViews(currentNodeId, sections, masteredSet)` returns each section + its nodes with per-node status (past/current/future); `pickWindowSlice(views)` picks the slice to render (prev mastered + current + next locked).
+- [x] `apps/mobile/src/features/home/PathWindow.tsx`: vertical render of the slice. Section dividers (── Title ── ✓/(locked)/current). Nodes shown with kind glyph (★ theory, ●/○ practice). Current node has "← Next"; past nodes have ✓; future nodes muted.
+- [x] `apps/mobile/src/features/home/ContinueCard.tsx`: large primary CTA. Subtitle = section title (no "Practice/Theory/Recap" framing word per brainstorm). Cross-branch shows "Quick recap". Curriculum-complete swaps to a quiet "Done for now".
+- [x] `apps/mobile/src/features/home/LookupButton.tsx`: top-right placeholder. Phase 6 wires to /library; for now shows a "coming soon" alert so the layout slot is established.
+- [x] `apps/mobile/app/index.tsx`: assembles LookupButton (top-right) + PathWindow + ContinueCard + sign-out footer. No counters, no numbers.
 
 **Success criteria**: home renders correctly for: fresh user (first theory node, empty past), mid-curriculum user, curriculum-complete user. Continue navigates correctly.
 
