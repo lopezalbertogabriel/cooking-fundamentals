@@ -664,13 +664,24 @@ Added dep: `@react-native-community/netinfo@11.4.1`.
 
 **Success criteria**: every section visible in ordinal order, with the right tap-state. Future sections are greyed and a no-op tap. Re-reading does not trigger any DB writes or path advances.
 
-#### Phase 7: Reward screen system
+#### Phase 7: Reward screen system — DEFERRED to v1.1
+
+**Status: out of scope for v1.** The full celebration spec (Reanimated
+bursts + Lottie milestones + variety pool + sound + haptics + mascot
+reactions) requires audio assets, Lottie sequences, and a mascot
+animation pass that don't exist yet. v1 ships without celebrations;
+node passes flow straight back to home with no reward beat.
+
+The original Phase 7 spec remains as a reference for the v1.1
+polish pass — see Future considerations.
+
+**Original spec (preserved for v1.1):**
 
 - `apps/mobile/src/features/reward/Reward.tsx`: switches between default and milestone variants.
-- **Mixed approach**: 5–8 default celebration variants in **Reanimated 4** (worklet-based scale/rotate/opacity bursts, ~1.5s); milestones in **Lottie** (richer pre-designed sequences, ~2.5–3s).
+- Mixed approach: 5–8 default celebration variants in Reanimated 4 (worklet-based scale/rotate/opacity bursts, ~1.5s); milestones in Lottie (richer pre-designed sequences, ~2.5–3s).
 - Variety pool: exclude-last-2 (simpler than weighted random, sufficient for 5–8 items).
 - Milestone triggers: first ever node passed; first section completed; first cross-branch passed; every 5 sections; curriculum complete.
-- Sound via **`expo-audio`** (NOT `expo-av` — it's removed in SDK 55). Haptics via `expo-haptics`. Both fire-and-forget.
+- Sound via `expo-audio`. Haptics via `expo-haptics`. Both fire-and-forget.
 - Reduce-motion check via `AccessibilityInfo` — short-circuit to a 200ms fade when enabled.
 - Toggle flags exposed via local config (settings UI deferred to v1.1).
 
@@ -814,7 +825,7 @@ home (Continue tap)
 - [ ] Section completion (last practice node passed) writes `user_section_state.mastered_at`. After every 2 mastered sections, the next resolved node is a synthetic cross_branch.
 - [ ] Lookup browser shows every section in ordinal order. Past + current are tappable; future sections render greyed and don't open. Re-reading theory writes nothing.
 - [ ] Curriculum-complete terminal screen with a browse CTA.
-- [ ] Reward screen plays after every passed node. Default vs. milestone variants. Tap-to-skip on defaults.
+<!-- Reward screen acceptance criterion deferred to v1.1 along with the rest of Phase 7. -->
 
 ### Non-functional
 
@@ -836,7 +847,7 @@ home (Continue tap)
 
 - Supabase project linked + service-role key in `.env.local` for seed runs (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`). `.env*.local` already gitignored.
 - A.6 Phase 1 cognitive_level concepts (already shipped) — most gets dropped on cutover, but the cognitive ladder design carries forward (capped at L1–L4 now).
-- Reanimated 4 already in the bundle (Phase 7 reward animations build on it).
+- Reanimated 4 already in the bundle (used by TheoryNode block-reveal; v1.1 reward system will build on it further).
 - `supabase` CLI installed and authenticated.
 - Postgres extensions enabled in Supabase dashboard: `pg_jsonschema` (CHECK constraint on `sections.nodes`), `moddatetime` (auto `updated_at`).
 - **Pin `@react-native-async-storage/async-storage` to `2.2.0`** (3.x is incompatible with SDK 54; tracked as Expo issue #43757).
@@ -865,18 +876,20 @@ These survive into implementation; flagging now so they don't ambush a phase.
 - **Mastery viz on path**: pip glyph (●●○○) vs. fill metaphor (salt cellar) vs. icon saturation. Default leaning: pip glyph. Resolve in Phase 5.
 - **Section header treatment** (divider, ingredient icon, both). Phase 5.
 - **Branch accent colors** (Salt / Fat / Acid / Heat). Phase 5 — load-bearing for visual identity.
-- **Sound design + haptic patterns**. Phase 7.
-- **Mascot states** (which moments, what does it do). Phase 7.
-- **Profile / settings entry point**. Defer to v1.1 if not needed. Phase 7 if added.
+- **Sound design + haptic patterns**. Deferred to v1.1 (Phase 7 spec).
+- **Mascot states** (which moments, what does it do). Deferred to v1.1 (Phase 7 spec).
+- **Profile / settings entry point**. Deferred to v1.1.
 - **Content edit invalidation**: do we bump a `content_version` on every seed and force-refresh, or accept "stale until next launch"? Phase 2 default = stale-until-next-launch.
 
 ## Future considerations
 
+- **Reward / celebration system** (deferred from this plan's Phase 7): default celebration burst, milestone tier, Lottie sequences, mascot reactions, sound + haptics, settings UI. Spec lives at `#### Phase 7` above; pull from there when ready.
+- **v1.1 UI redesign** (inverted scroll, tap-the-current-node, circular pictogram cards): see `docs/brainstorms/2026-05-10-v1.1-ui-redesign-brainstorm.md`.
 - **v2 mini-games**: drag-to-match, ordering, image-id. Drop in as new node kinds — schema and renderer are ready.
 - **Interest forks**: vegetarian / Italian / etc. Side branches via `branch` metadata + filter.
 - **Streak / daily goal** (revisit post-launch if engagement signals warrant).
 - **Map view as a separate screen**: superseded — Phase 6 lookup browser shows the full curriculum (greyed for future), so a dedicated map screen isn't needed in v1. May return in v1.1 with richer visuals (section thumbnails, branch grouping, mastery glyphs).
-- **Onboarding value-quiz**: belongs in Phase 7 of the v1 plan, separate from this redesign.
+- **Onboarding value-quiz**: separate from this redesign; revisit after v1 ships.
 - **Question authoring beyond YAML**: an admin UI that lets the author iterate without git churn.
 - **Content versioning**: per-question/per-section hashes for granular invalidation (currently global cache replace).
 
