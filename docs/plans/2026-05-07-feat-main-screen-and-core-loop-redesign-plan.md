@@ -654,13 +654,12 @@ Added dep: `@react-native-community/netinfo@11.4.1`.
 
 #### Phase 6: Lookup browser
 
-- New route or modal: `apps/mobile/app/library/index.tsx`.
-- Lists **every section** in `ordinal` order — past, current, future.
-- Status per section, derived at render time:
-  - **Mastered** (`user_section_state.mastered_at` set) — full color, tappable, opens read-only `TheoryNode`.
-  - **In progress** (the section the user's path currently lives in, not yet mastered) — full color, tappable, same read-only theory.
-  - **Future** (everything past the current section by `ordinal`) — greyed, not tappable. Optional small "not yet" hint on tap.
-- Read-only theory replay: opens `TheoryNode` with no `onDone` advance side effect. No DB writes.
+- [x] New route: `apps/mobile/app/library/index.tsx` — list of every section in ordinal order.
+- [x] `apps/mobile/src/features/library/SectionListItem.tsx` — single row with status glyph (✓ mastered / ● current / 🔒 future).
+- [x] Status derived from `buildSectionViews` (reused from Phase 5's pathWindow helper). Mastered + current are tappable; future are greyed and disabled with an accessibility hint.
+- [x] Read-only theory route: `apps/mobile/app/library/[sectionId].tsx` — reuses `TheoryNode` with `onDone={router.back}` so there's no path advance, no DB write. Locked sections redirect back to /library defensively.
+- [x] LookupButton on home now routes to `/library` (was a placeholder Alert).
+- [x] Routes registered in `app/_layout.tsx`.
 
 **Success criteria**: every section visible in ordinal order, with the right tap-state. Future sections are greyed and a no-op tap. Re-reading does not trigger any DB writes or path advances.
 
@@ -823,7 +822,7 @@ home (Continue tap)
 - [ ] Practice node: shows 3 MCQs at the node's level. All correct → pass. Any wrong → fail screen → Retry re-pulls batch.
 - [ ] Cross-branch node: shows 3 MCQs from past mastered sections. Submit advances regardless of correctness. Wrong answers show correct value on the fail screen.
 - [ ] Section completion (last practice node passed) writes `user_section_state.mastered_at`. After every 2 mastered sections, the next resolved node is a synthetic cross_branch.
-- [ ] Lookup browser shows every section in ordinal order. Past + current are tappable; future sections render greyed and don't open. Re-reading theory writes nothing.
+- [x] Lookup browser shows every section in ordinal order. Past + current are tappable; future sections render greyed and don't open. Re-reading theory writes nothing.
 - [ ] Curriculum-complete terminal screen with a browse CTA.
 <!-- Reward screen acceptance criterion deferred to v1.1 along with the rest of Phase 7. -->
 
