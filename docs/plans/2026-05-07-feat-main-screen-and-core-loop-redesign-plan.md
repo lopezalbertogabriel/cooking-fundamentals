@@ -115,7 +115,7 @@ These are locked. Citations: see brainstorm: `docs/brainstorms/2026-05-07-main-s
 - **Branches are metadata only** (UI accent colors, optional headers). Progression is purely linear by section ordinal.
 - **Cross-branch ◆ insertion**: every 2 completed sections. Engine picks 3 questions whose `section_id` is in any past mastered section. Soft copy on early ones ("Quick recap").
 - **Cross-branch pass condition**: non-blocking. Show right answers on miss, advance regardless.
-- **Lookup browser**: button on home opens a list of past sections + their theory. Read-only. Future content hidden. No replay-affects-mastery side effects.
+- **Lookup browser**: button on home opens a full list of every section, past + current + future. Past + current are tappable for read-only theory replay; future sections render greyed and tapping them is a no-op (or surfaces a "not yet" hint). No replay-affects-mastery side effects.
 - **Content lives in DB**. No JSON branch files. App fetches on launch. **Online-required for v1** (with AsyncStorage warm cache for fast subsequent launches).
 - **Sections and questions on separate tables**. Questions have a single `section_id` FK; the engine pulls cross-section recap material at runtime by querying `section_id ∈ mastered_set`. m2m deferred — can be added non-breakingly if multi-section recap questions become a real authoring need.
 - **Authoring flow**: seed script reads YAML/JSON source files → upserts into Supabase. Manual edits via Supabase Studio when needed.
@@ -656,11 +656,14 @@ Added dep: `@react-native-community/netinfo@11.4.1`.
 #### Phase 6: Lookup browser
 
 - New route or modal: `apps/mobile/app/library/index.tsx`.
-- Lists past sections (where `user_section_state.mastered_at` is set, plus the section currently being worked on).
-- Tapping a section opens a read-only `TheoryNode` (no advance, no DB write).
-- Future content (sections beyond user's current position) hidden.
+- Lists **every section** in `ordinal` order — past, current, future.
+- Status per section, derived at render time:
+  - **Mastered** (`user_section_state.mastered_at` set) — full color, tappable, opens read-only `TheoryNode`.
+  - **In progress** (the section the user's path currently lives in, not yet mastered) — full color, tappable, same read-only theory.
+  - **Future** (everything past the current section by `ordinal`) — greyed, not tappable. Optional small "not yet" hint on tap.
+- Read-only theory replay: opens `TheoryNode` with no `onDone` advance side effect. No DB writes.
 
-**Success criteria**: only past + current sections visible. Re-reading does not trigger any DB writes.
+**Success criteria**: every section visible in ordinal order, with the right tap-state. Future sections are greyed and a no-op tap. Re-reading does not trigger any DB writes or path advances.
 
 #### Phase 7: Reward screen system
 
@@ -810,7 +813,7 @@ home (Continue tap)
 - [ ] Practice node: shows 3 MCQs at the node's level. All correct → pass. Any wrong → fail screen → Retry re-pulls batch.
 - [ ] Cross-branch node: shows 3 MCQs from past mastered sections. Submit advances regardless of correctness. Wrong answers show correct value on the fail screen.
 - [ ] Section completion (last practice node passed) writes `user_section_state.mastered_at`. After every 2 mastered sections, the next resolved node is a synthetic cross_branch.
-- [ ] Lookup browser shows past sections only. Re-reading theory writes nothing.
+- [ ] Lookup browser shows every section in ordinal order. Past + current are tappable; future sections render greyed and don't open. Re-reading theory writes nothing.
 - [ ] Curriculum-complete terminal screen with a browse CTA.
 - [ ] Reward screen plays after every passed node. Default vs. milestone variants. Tap-to-skip on defaults.
 
@@ -873,7 +876,7 @@ These survive into implementation; flagging now so they don't ambush a phase.
 - **v2 mini-games**: drag-to-match, ordering, image-id. Drop in as new node kinds — schema and renderer are ready.
 - **Interest forks**: vegetarian / Italian / etc. Side branches via `branch` metadata + filter.
 - **Streak / daily goal** (revisit post-launch if engagement signals warrant).
-- **Map view**: full-curriculum scroll. Defer; lookup browser is a strict subset and ships first.
+- **Map view as a separate screen**: superseded — Phase 6 lookup browser shows the full curriculum (greyed for future), so a dedicated map screen isn't needed in v1. May return in v1.1 with richer visuals (section thumbnails, branch grouping, mastery glyphs).
 - **Onboarding value-quiz**: belongs in Phase 7 of the v1 plan, separate from this redesign.
 - **Question authoring beyond YAML**: an admin UI that lets the author iterate without git churn.
 - **Content versioning**: per-question/per-section hashes for granular invalidation (currently global cache replace).

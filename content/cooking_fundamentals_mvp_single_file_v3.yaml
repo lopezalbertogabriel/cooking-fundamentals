@@ -1,0 +1,1035 @@
+sections:
+- id: s_salt_purposes
+  ordinal: 1
+  branch: salt
+  title: What salt actually does
+  body_blocks:
+  - title: Beyond saltiness
+    body: Salt does not only add a salty taste. In the right amount, it makes food taste clearer,
+      less bitter, and more complete. The goal is not to notice the salt. The goal is to notice
+      the food more.
+  - title: What flat means
+    body: When food tastes flat, it usually feels dull, muted, or unfinished. Beginners often
+      try to fix that with more ingredients or more spices. The first thing to check is usually
+      salt.
+  - title: Seasoning is adjustment
+    body: Seasoning means adjusting food until it tastes balanced and clear. Taste, add a
+      tiny pinch, then taste again. If the food tastes brighter, it needed salt; if it tastes
+      salty, you went too far.
+  nodes:
+  - kind: theory
+  - kind: practice
+    level: 1
+  - kind: practice
+    level: 2
+  sources:
+  - Harold McGee, On Food and Cooking
+- id: s_salt_tasting_adjusting
+  ordinal: 2
+  branch: salt
+  title: Taste, salt, taste again
+  body_blocks:
+  - title: Recipes cannot taste
+    body: A recipe gives a starting point, not a final answer. Ingredient size, water content,
+      and cooking time change how much salt a dish needs. Your tongue has to finish the job.
+  - title: Tiny changes teach
+    body: Small pinches are safer and more useful than big jumps. They let you notice what
+      changed and stop before the food tastes salty.
+  - title: Season in layers
+    body: Some salt early helps ingredients taste seasoned from within. Final salt adjusts
+      the whole dish right before serving.
+  - title: Stop before salty
+    body: Balanced food tastes clear and complete. If salt becomes the first thing you notice,
+      the dish crossed the line.
+  nodes:
+  - kind: theory
+  - kind: practice
+    level: 1
+  - kind: practice
+    level: 2
+  - kind: practice
+    level: 3
+  sources:
+  - Harold McGee, On Food and Cooking
+- id: s_salt_timing_water
+  ordinal: 3
+  branch: salt
+  title: When salt needs time
+  body_blocks:
+  - title: Surface vs inside
+    body: Salt on the surface acts quickly. Salt moving deeper into food takes time, especially
+      with thicker pieces.
+  - title: Salt pulls water
+    body: On watery foods, salt can draw moisture to the surface. That can help when you want
+      water removed, but it can hurt browning if the surface stays wet.
+  - title: The awkward middle
+    body: After salting meat, the surface can become wet before moisture has time to move
+      or dry. Cooking during this stage can make browning harder.
+  - title: Use timing on purpose
+    body: Salt right before cooking for quick surface seasoning. Salt earlier when you want
+      deeper seasoning and enough time for the surface to dry again.
+  nodes:
+  - kind: theory
+  - kind: practice
+    level: 1
+  - kind: practice
+    level: 2
+  - kind: practice
+    level: 3
+  sources:
+  - Harold McGee, On Food and Cooking
+  - Kenji López-Alt, Serious Eats / The Food Lab
+- id: s_fat_purposes
+  ordinal: 4
+  branch: fat
+  title: What fat actually does
+  body_blocks:
+  - title: Fat carries aroma
+    body: Many aromas spread well through fat. This is why garlic, spices, and herbs often
+      become more noticeable when warmed in oil.
+  - title: Fat changes texture
+    body: Fat can make food feel rounder, softer, crispier, or heavier. The effect depends
+      on the food and the cooking method.
+  - title: Fat helps contact
+    body: Oil fills tiny gaps between food and pan. That helps heat reach the surface more
+      evenly.
+  - title: Not always the fix
+    body: More fat will not fix every problem. Flat food may need salt, heavy food may need
+      acid, and pale food may need better heat and moisture control.
+  nodes:
+  - kind: theory
+  - kind: practice
+    level: 1
+  - kind: practice
+    level: 2
+  sources:
+  - Harold McGee, On Food and Cooking
+- id: s_fat_heat_choice
+  ordinal: 5
+  branch: fat
+  title: Choosing fat for heat
+  body_blocks:
+  - title: Neutral or flavorful
+    body: Some fats stay in the background, while others become part of the dish. Choose based
+      on whether you want the fat to speak.
+  - title: Smoke is a warning
+    body: When fat smokes strongly, it is breaking down and can bring harsh flavors. A little
+      shimmer is different from a pan full of smoke.
+  - title: Butter behaves differently
+    body: Butter contains milk solids that brown and can burn more easily than many oils.
+      That makes it flavorful but less forgiving at high heat.
+  - title: Pan first, sometimes
+    body: For many searing tasks, preheating the pan before adding fat gives control. Delicate
+      foods or butter may need gentler starts.
+  nodes:
+  - kind: theory
+  - kind: practice
+    level: 1
+  - kind: practice
+    level: 2
+  - kind: practice
+    level: 3
+  sources:
+  - Harold McGee, On Food and Cooking
+  - Kenji López-Alt, Serious Eats / The Food Lab
+  - Cook's Illustrated / America’s Test Kitchen
+- id: s_acid_purposes
+  ordinal: 6
+  branch: acid
+  title: What acid actually does
+  body_blocks:
+  - title: Acid wakes food up
+    body: Acid can make flavors feel brighter, clearer, and less heavy. It is a balance tool,
+      not just a sour flavor.
+  - title: Sour is not the goal
+    body: Good acid use may not taste obviously sour. It may simply make the dish feel more
+      alive and less dull.
+  - title: Acid balances richness
+    body: Fatty, salty, sweet, and bitter foods can all feel more balanced with acid. The
+      right amount gives relief.
+  - title: Acid has many forms
+    body: Lemon, lime, vinegar, wine, yogurt, tomato, and fermented foods all bring acidity
+      with different flavors attached.
+  nodes:
+  - kind: theory
+  - kind: practice
+    level: 1
+  - kind: practice
+    level: 2
+  sources:
+  - Harold McGee, On Food and Cooking
+- id: s_acid_timing_balance
+  ordinal: 7
+  branch: acid
+  title: When to add acid
+  body_blocks:
+  - title: Fresh acid stays bright
+    body: Lemon or vinegar added at the end tastes sharper and more noticeable. This is useful
+      when a dish needs a final lift.
+  - title: Cooked acid gets rounder
+    body: Acid added earlier can mellow into the dish. It may taste less sharp but more integrated.
+  - title: Texture can change
+    body: Acid can affect how some proteins and vegetables behave. It can firm some foods
+      and slow softening in others.
+  - title: Small splashes win
+    body: Acid is powerful. Add a little, taste, then decide whether the dish needs more.
+  nodes:
+  - kind: theory
+  - kind: practice
+    level: 1
+  - kind: practice
+    level: 2
+  - kind: practice
+    level: 3
+  sources:
+  - Harold McGee, On Food and Cooking
+  - Cook's Illustrated / America’s Test Kitchen
+- id: s_heat_purposes
+  ordinal: 8
+  branch: heat
+  title: Heat changes food
+  body_blocks:
+  - title: Heat is not one thing
+    body: Pan heat, oven heat, steam, boiling water, and oil all cook differently. The same
+      food can change in different ways depending on the heat path.
+  - title: The center lags
+    body: A hot pan does not mean the center of the food is hot. The outside feels heat first,
+      while the inside catches up later.
+  - title: Heat creates texture
+    body: Heat can soften, firm, crisp, dry, brown, melt, or toughen food. Cooking is texture
+      management as much as flavor management.
+  - title: Watch the food
+    body: Stove settings are vague. Medium heat on one stove may behave differently on another,
+      so the food’s behavior matters more than the knob label.
+  nodes:
+  - kind: theory
+  - kind: practice
+    level: 1
+  - kind: practice
+    level: 2
+  sources:
+  - Harold McGee, On Food and Cooking
+- id: s_heat_moisture_browning
+  ordinal: 9
+  branch: heat
+  title: Wet food does not brown
+  body_blocks:
+  - title: Browning needs dryness
+    body: Browning happens best when the surface of food is hot and relatively dry. If the
+      surface is wet, heat first has to evaporate water.
+  - title: Steam gets in the way
+    body: Steam is useful for gentle cooking, but it blocks browning conditions. Crowded pans
+      trap steam around food.
+  - title: Pale food gives clues
+    body: Pale, soft food often means the setup was too wet, too crowded, or not hot enough
+      for surface browning.
+  - title: Fix the setup
+    body: Dry the surface, preheat properly, avoid crowding, and give pieces space. If liquid
+      pools, let moisture escape or cook in batches.
+  nodes:
+  - kind: theory
+  - kind: practice
+    level: 1
+  - kind: practice
+    level: 2
+  - kind: practice
+    level: 3
+  - kind: practice
+    level: 4
+  sources:
+  - Harold McGee, On Food and Cooking
+  - Kenji López-Alt, Serious Eats / The Food Lab
+  - Cook's Illustrated / America’s Test Kitchen
+- id: s_heat_browning_doneness
+  ordinal: 10
+  branch: heat
+  title: Browning is not doneness
+  body_blocks:
+  - title: Outside and inside differ
+    body: The surface can brown before the center is done. The center can also overcook while
+      the surface still looks pale.
+  - title: Thickness changes timing
+    body: Thin foods can brown and cook through quickly. Thick foods need more control because
+      the outside and center are far apart.
+  - title: Think in stages
+    body: Sometimes you brown first, then finish gently. Sometimes you cook gently, then brown
+      hard at the end.
+  - title: Resting helps
+    body: Some foods keep changing after leaving the heat. Resting can protect texture, especially
+      in thicker pieces.
+  nodes:
+  - kind: theory
+  - kind: practice
+    level: 1
+  - kind: practice
+    level: 2
+  - kind: practice
+    level: 3
+  - kind: practice
+    level: 4
+  sources:
+  - Harold McGee, On Food and Cooking
+  - Kenji López-Alt, Serious Eats / The Food Lab
+  - Cook's Illustrated / America’s Test Kitchen
+- id: s_vegetables_water_structure
+  ordinal: 11
+  branch: vegetables
+  title: Vegetables are water and structure
+  body_blocks:
+  - title: Vegetables release water
+    body: Many vegetables shrink, steam, or soften because water leaves their cells. This
+      is normal, but it changes the cooking environment.
+  - title: Structure changes
+    body: Some vegetables soften quickly, while others need longer cooking. Tender leaves
+      and dense roots do not behave the same way.
+  - title: Browning needs control
+    body: Roasted or sautéed vegetables need space, heat, and surface dryness. Otherwise they
+      steam and collapse.
+  - title: Salt has timing
+    body: Salt can draw water from vegetables. That helps when removing water is the goal
+      and hurts when you need a dry surface right now.
+  nodes:
+  - kind: theory
+  - kind: practice
+    level: 1
+  - kind: practice
+    level: 2
+  - kind: practice
+    level: 3
+  sources:
+  - Harold McGee, On Food and Cooking
+  - Cook's Illustrated / America’s Test Kitchen
+- id: s_eggs_gentle_heat
+  ordinal: 12
+  branch: eggs
+  title: Eggs punish rough heat
+  body_blocks:
+  - title: Eggs set with heat
+    body: Eggs move from liquid to soft to firm as their proteins set. The change can happen
+      quickly.
+  - title: Harsh heat squeezes texture
+    body: Too much heat can make eggs rubbery, dry, or weepy. The problem is often control,
+      not ingredients.
+  - title: Salt and timing matter
+    body: Salt affects seasoning and texture, but the cooking method still matters more for
+      avoiding rubbery eggs.
+  - title: Gentle heat gives time
+    body: Lower heat gives you more time to stop at the texture you want. Eggs reward attention.
+  nodes:
+  - kind: theory
+  - kind: practice
+    level: 1
+  - kind: practice
+    level: 2
+  - kind: practice
+    level: 3
+  sources:
+  - Harold McGee, On Food and Cooking
+  - Cook's Illustrated / America’s Test Kitchen
+- id: s_meat_thickness_water
+  ordinal: 13
+  branch: meat
+  title: Meat is thickness, water, and muscle
+  body_blocks:
+  - title: Meat varies
+    body: A steak, chicken breast, ground meat, and stew meat do not behave the same. Cut
+      and structure matter.
+  - title: Thickness controls timing
+    body: Thicker pieces make it harder to brown the outside and cook the center evenly. Thin
+      pieces give you less margin for error.
+  - title: Dryness is water loss
+    body: Overcooked meat feels dry because it has lost too much moisture. Sauce can help
+      eating, but it does not fully undo the cooking.
+  - title: Resting is part of cooking
+    body: Resting gives thicker meat time to settle before cutting. It can help texture and
+      juiciness.
+  - title: Salt, dry surface, heat
+    body: Good meat cooking connects seasoning, surface dryness, pan heat, and internal doneness.
+      One lever alone rarely explains everything.
+  nodes:
+  - kind: theory
+  - kind: practice
+    level: 1
+  - kind: practice
+    level: 2
+  - kind: practice
+    level: 3
+  - kind: practice
+    level: 4
+  sources:
+  - Harold McGee, On Food and Cooking
+  - Kenji López-Alt, Serious Eats / The Food Lab
+  - Cook's Illustrated / America’s Test Kitchen
+- id: s_sauces_balance_texture
+  ordinal: 14
+  branch: sauces
+  title: Sauces are balance plus texture
+  body_blocks:
+  - title: Two jobs
+    body: A sauce adjusts flavor and changes how food feels in the mouth. Both jobs matter.
+  - title: Balance comes first
+    body: Salt, acid, fat, sweetness, bitterness, and aroma shape whether a sauce feels complete.
+      Fix balance before chasing complexity.
+  - title: Texture carries flavor
+    body: A watery sauce tastes different from a glossy, reduced, or emulsified one. Texture
+      changes how flavor reaches you.
+  - title: Failures have causes
+    body: A sauce can be under-seasoned, too sharp, too greasy, too thin, or overheated. Name
+      the problem before fixing it.
+  - title: Fix one thing
+    body: Random additions make sauces worse. Adjust one likely lever, taste, then decide.
+  nodes:
+  - kind: theory
+  - kind: practice
+    level: 1
+  - kind: practice
+    level: 2
+  - kind: practice
+    level: 3
+  - kind: practice
+    level: 4
+  sources:
+  - Harold McGee, On Food and Cooking
+  - Cook's Illustrated / America’s Test Kitchen
+- id: s_final_balance_diagnosis
+  ordinal: 15
+  branch: fundamentals
+  title: What does this dish need?
+  body_blocks:
+  - title: Start with the symptom
+    body: Before fixing a dish, name what feels wrong. Flat, heavy, sharp, dry, pale, and
+      greasy point to different problems.
+  - title: Flat points to salt
+    body: If flavors are present but muted, salt is often the first thing to check. A tiny
+      pinch can reveal whether the food needs seasoning.
+  - title: Heavy points to acid
+    body: If food feels rich, greasy, or tiring, acid may bring relief. The target is balance,
+      not sourness.
+  - title: Pale points to setup
+    body: If food is pale, soft, or steamy when you wanted browning, inspect moisture, crowding,
+      and heat. Flavor fixes will not create browning.
+  - title: Dry points to heat
+    body: If food is dry, rubbery, chalky, or tough, the issue is often heat and timing. Sauce
+      can help eating, but next time the cooking needs control.
+  - title: One thing first
+    body: 'Choose the most likely lever, make a small adjustment, and taste again. Good cooking
+      is a calm loop: notice, choose, adjust, taste.'
+  nodes:
+  - kind: theory
+  - kind: practice
+    level: 2
+  - kind: practice
+    level: 3
+  - kind: practice
+    level: 4
+  - kind: practice
+    level: 5
+  sources:
+  - Harold McGee, On Food and Cooking
+  - Kenji López-Alt, Serious Eats / The Food Lab
+  - Cook's Illustrated / America’s Test Kitchen
+questions:
+- id: q_salt_purposes_clarity
+  cognitive_level: 1
+  stem: What is salt mainly doing when a dish suddenly tastes clearer?
+  options:
+  - Making the food taste intentionally salty
+  - Helping existing flavors stand out
+  - Adding a new spice flavor
+  - Making the food cook faster
+  correct_index: 1
+  explanation: Salt can make existing flavors feel clearer and more complete. The goal is
+    usually not to make salt the main flavor.
+  section_id: s_salt_purposes
+- id: q_salt_purposes_seasoning_meaning
+  cognitive_level: 1
+  stem: What does seasoning usually mean in cooking?
+  options:
+  - Making food taste salty enough to notice
+  - Adjusting food so it tastes balanced and clear
+  - Adding spices until the flavor tastes strong
+  - Changing texture before changing flavor
+  correct_index: 1
+  explanation: Seasoning means adjusting flavor toward balance. Salt is often the main tool,
+    but the target is clarity, not saltiness.
+  section_id: s_salt_purposes
+- id: q_salt_purposes_flat_diagnosis
+  cognitive_level: 2
+  stem: A soup tastes flat. What should you suspect first?
+  options:
+  - It may need more salt
+  - It needs a new main ingredient
+  - It has cooked for too long
+  - It needs more oil
+  correct_index: 0
+  explanation: Flat food is often under-salted. More ingredients can distract from the problem
+    instead of fixing it.
+  section_id: s_salt_purposes
+- id: q_salt_tasting_recipe_limit
+  cognitive_level: 1
+  stem: Why can’t a recipe tell you the exact final amount of salt every time?
+  options:
+  - Salt brands are illegal to compare
+  - Ingredients and cooking change the final need
+  - Salt only works at the start
+  - Recipes are never useful
+  correct_index: 1
+  explanation: Recipes are useful starting points, but ingredients vary. Tasting lets you
+    adjust the actual dish in front of you.
+  section_id: s_salt_tasting_adjusting
+- id: q_salt_tasting_small_pinch
+  cognitive_level: 2
+  stem: You add a tiny pinch and the stew tastes clearer. What should you do?
+  options:
+  - Keep adjusting carefully and tasting
+  - Add a large spoonful next
+  - Add sugar because salt worked
+  - Stop tasting completely
+  correct_index: 0
+  explanation: The small pinch gave feedback. Continue in small steps instead of jumping to
+    a large amount.
+  section_id: s_salt_tasting_adjusting
+- id: q_salt_tasting_too_salty_signal
+  cognitive_level: 3
+  stem: You taste a sauce and the first thing you notice is salt. What does that mean?
+  options:
+  - It needs more salt to balance it
+  - It probably went past balanced seasoning
+  - It needs to cook hotter
+  - It needs more browning
+  correct_index: 1
+  explanation: When salt becomes the main thing you notice, the dish is probably over the
+    seasoning line. More heat or browning will not remove that saltiness.
+  section_id: s_salt_tasting_adjusting
+- id: q_salt_timing_surface_inside
+  cognitive_level: 1
+  stem: What changes most when salt has more time on a thick piece of food?
+  options:
+  - It can move beyond the surface
+  - It stops tasting salty forever
+  - It turns into acid
+  - It prevents heat from working
+  correct_index: 0
+  explanation: Salt acts quickly on the surface, but deeper seasoning takes time. Thickness
+    makes that time more important.
+  section_id: s_salt_timing_water
+- id: q_salt_timing_watery_food
+  cognitive_level: 2
+  stem: You salt sliced cucumber and liquid appears. What happened?
+  options:
+  - Salt helped draw water out
+  - Salt browned the cucumber
+  - Salt made fat separate
+  - Salt cooked the cucumber center
+  correct_index: 0
+  explanation: Salt can draw moisture from watery foods. That can be useful when removing
+    excess water is the goal.
+  section_id: s_salt_timing_water
+- id: q_salt_timing_browning_problem
+  cognitive_level: 3
+  stem: You salted chicken, waited briefly, and the surface is wet. What should you do before
+    searing?
+  options:
+  - Dry the surface or give it more time
+  - Add water to even it out
+  - Cover the pan tightly
+  - Add vinegar to remove the salt
+  correct_index: 0
+  explanation: A wet surface fights browning. Drying it or allowing more time gives the pan
+    better surface conditions.
+  section_id: s_salt_timing_water
+- id: q_fat_purposes_aroma
+  cognitive_level: 1
+  stem: Why are spices often warmed in oil?
+  options:
+  - Fat can help carry their aromas
+  - Oil removes all bitterness
+  - Oil makes spices salty
+  - Fat stops heat transfer
+  correct_index: 0
+  explanation: Many aromatic compounds spread well in fat. Warming spices in oil can make
+    their flavor more present.
+  section_id: s_fat_purposes
+- id: q_fat_purposes_contact
+  cognitive_level: 1
+  stem: How does oil help food cook in a pan?
+  options:
+  - It fills tiny gaps and improves heat contact
+  - It makes the pan colder
+  - It prevents all moisture loss
+  - It replaces salt completely
+  correct_index: 0
+  explanation: Oil helps heat reach the food surface more evenly. It is not a replacement
+    for seasoning.
+  section_id: s_fat_purposes
+- id: q_fat_purposes_wrong_fix
+  cognitive_level: 2
+  stem: A soup tastes flat but not thin or harsh. Which fix should you test first?
+  options:
+  - A small salt adjustment
+  - A large pour of oil
+  - More pan heat
+  - Less stirring
+  correct_index: 0
+  explanation: Flat flavor points first toward seasoning. More fat could make the soup heavier
+    without fixing clarity.
+  section_id: s_fat_purposes
+- id: q_fat_heat_smoke_warning
+  cognitive_level: 1
+  stem: What does heavy smoking fat usually warn you about?
+  options:
+  - The fat is breaking down
+  - The food is perfectly seasoned
+  - The pan is too cold
+  - The acid level is right
+  correct_index: 0
+  explanation: Strong smoke is a sign the fat is overheating and breaking down. That can create
+    harsh flavors.
+  section_id: s_fat_heat_choice
+- id: q_fat_heat_butter_high_heat
+  cognitive_level: 2
+  stem: Why is butter less forgiving for high-heat searing than many oils?
+  options:
+  - Its milk solids can brown and burn
+  - It contains no flavor
+  - It prevents browning
+  - It is always neutral
+  correct_index: 0
+  explanation: Butter has milk solids that brown and can burn. That flavor is useful, but
+    it needs more care with heat.
+  section_id: s_fat_heat_choice
+- id: q_fat_heat_neutral_choice
+  cognitive_level: 3
+  stem: You want a very hot sear without adding much flavor. What fat choice makes most sense?
+  options:
+  - A neutral oil suited to higher heat
+  - Whole butter on maximum heat
+  - A sweet vinaigrette
+  - No fat and a wet pan
+  correct_index: 0
+  explanation: A neutral oil lets the food remain the focus and handles heat better than butter.
+    A wet pan would fight browning.
+  section_id: s_fat_heat_choice
+- id: q_acid_purposes_brightness
+  cognitive_level: 1
+  stem: What is acid usually doing when a rich dish feels lighter after lemon?
+  options:
+  - Adding brightness and balance
+  - Making the dish cook faster
+  - Replacing all salt
+  - Creating browning
+  correct_index: 0
+  explanation: Acid can make rich food feel brighter and less heavy. The goal is balance,
+    not obvious sourness.
+  section_id: s_acid_purposes
+- id: q_acid_purposes_not_goal
+  cognitive_level: 1
+  stem: What is the goal of adding acid well?
+  options:
+  - Make the food taste painfully sour
+  - Make the dish feel balanced and brighter
+  - Make fat disappear
+  - Make salt unnecessary
+  correct_index: 1
+  explanation: Acid should support balance. If sourness dominates, the adjustment likely went
+    too far.
+  section_id: s_acid_purposes
+- id: q_acid_purposes_rich_food
+  cognitive_level: 2
+  stem: Which dish is most likely to benefit from a small acid test?
+  options:
+  - A heavy creamy sauce
+  - A glass of plain water
+  - Already sour pickles
+  - Burnt toast
+  correct_index: 0
+  explanation: A heavy creamy sauce may need brightness. Acid can balance richness without
+    needing to become the main flavor.
+  section_id: s_acid_purposes
+- id: q_acid_timing_fresh_end
+  cognitive_level: 1
+  stem: What happens when lemon juice is added at the end?
+  options:
+  - It tends to taste brighter and fresher
+  - It loses all acidity instantly
+  - It creates browning
+  - It makes salt stop working
+  correct_index: 0
+  explanation: End-added acid keeps a fresher, sharper character. That can give a final lift.
+  section_id: s_acid_timing_balance
+- id: q_acid_timing_cooked_rounder
+  cognitive_level: 2
+  stem: Which acid choice will usually taste more integrated?
+  options:
+  - Wine simmered into a sauce
+  - A huge splash of vinegar at the table
+  - Raw lemon on every bite
+  - No acid at all
+  correct_index: 0
+  explanation: Acid cooked into a sauce can mellow and integrate. Raw acid at the end is usually
+    brighter and more direct.
+  section_id: s_acid_timing_balance
+- id: q_acid_timing_small_adjustment
+  cognitive_level: 3
+  stem: A stew tastes heavy but not flat. What is the safest first acid move?
+  options:
+  - Add a small splash, taste, then adjust
+  - Pour in vinegar until it smells strong
+  - Add butter to reduce heaviness
+  - Boil hard until sourness appears
+  correct_index: 0
+  explanation: Acid can help heaviness, but it is easy to overshoot. Small adjustments keep
+    control.
+  section_id: s_acid_timing_balance
+- id: q_heat_purposes_not_one
+  cognitive_level: 1
+  stem: Why is “use medium heat” an incomplete instruction?
+  options:
+  - Stoves and foods behave differently
+  - Medium heat means no heat
+  - Only ovens use heat
+  - Food ignores pan temperature
+  correct_index: 0
+  explanation: Stove labels are vague. Watching how the food behaves gives better information.
+  section_id: s_heat_purposes
+- id: q_heat_purposes_center_lags
+  cognitive_level: 1
+  stem: What does it mean that the center lags behind?
+  options:
+  - The outside heats before the inside
+  - The inside always burns first
+  - The center needs salt to warm up
+  - Heat only affects color
+  correct_index: 0
+  explanation: Heat reaches the outside first. Thick food needs time for the center to catch
+    up.
+  section_id: s_heat_purposes
+- id: q_heat_purposes_texture
+  cognitive_level: 2
+  stem: Which change is heat most clearly responsible for?
+  options:
+  - Eggs turning from liquid to set
+  - Lemon tasting sour
+  - Salt coming from the sea
+  - A plate being white
+  correct_index: 0
+  explanation: Heat changes food structure and texture. Eggs setting are a clear example.
+  section_id: s_heat_purposes
+- id: q_heat_moisture_wet_surface
+  cognitive_level: 1
+  stem: Why does wet food struggle to brown?
+  options:
+  - Water must evaporate before browning can happen well
+  - Water makes salt stop working
+  - Wet food always needs acid first
+  - Wet food cooks only on the inside
+  correct_index: 0
+  explanation: Surface water uses heat as it turns into steam. Until enough moisture leaves,
+    browning is harder.
+  section_id: s_heat_moisture_browning
+- id: q_heat_moisture_zucchini_liquid
+  cognitive_level: 2
+  stem: Your zucchini is soft, pale, and sitting in liquid. What most likely happened?
+  options:
+  - The pan became too steamy
+  - The zucchini needed more spices
+  - The zucchini had too much salt on the surface
+  - The pan was too dry
+  correct_index: 0
+  explanation: Soft, pale food sitting in liquid points to steam and moisture buildup. More
+    spices would not fix browning.
+  section_id: s_heat_moisture_browning
+- id: q_heat_moisture_chicken_fix
+  cognitive_level: 3
+  stem: You want browned chicken pieces. What is the best first move?
+  options:
+  - Pat the chicken dry before it hits the pan
+  - Add water so it cooks through safely
+  - Cover the pan to keep heat inside
+  - Stir constantly so no side gets too hot
+  correct_index: 0
+  explanation: Drying the surface helps browning. Covering and adding water create more steam.
+  section_id: s_heat_moisture_browning
+- id: q_heat_moisture_hot_pan_missed
+  cognitive_level: 4
+  stem: A learner says, “I used high heat, so browning should happen.” What are they missing?
+  options:
+  - Surface dryness and steam control also matter
+  - High heat only works with butter
+  - Salt must always be added after browning
+  - Browning depends mostly on acidity
+  correct_index: 0
+  explanation: Heat matters, but it is not the only condition. Moisture can still push the
+    food toward steaming.
+  section_id: s_heat_moisture_browning
+- id: q_heat_doneness_color_limit
+  cognitive_level: 1
+  stem: What can browning tell you for sure?
+  options:
+  - The surface got hot enough to brown
+  - The center is perfectly cooked
+  - The food has enough salt
+  - The food contains acid
+  correct_index: 0
+  explanation: Browning tells you about the surface. It does not guarantee the center is done.
+  section_id: s_heat_browning_doneness
+- id: q_heat_doneness_thick_piece
+  cognitive_level: 2
+  stem: Which food most needs separate thinking about outside and inside?
+  options:
+  - A thick chicken breast
+  - A thin potato chip
+  - A small herb leaf
+  - A spoon of sauce
+  correct_index: 0
+  explanation: Thicker pieces make it harder to brown the outside and cook the center evenly.
+  section_id: s_heat_browning_doneness
+- id: q_heat_doneness_brown_raw_center
+  cognitive_level: 3
+  stem: A steak is browned outside but too raw inside. What should you do next time?
+  options:
+  - Brown, then finish more gently
+  - Use only higher heat
+  - Crowd the pan
+  - Add vinegar before searing
+  correct_index: 0
+  explanation: The surface cooked faster than the center. A gentler finishing stage gives
+    the inside time.
+  section_id: s_heat_browning_doneness
+- id: q_heat_doneness_dry_inside
+  cognitive_level: 4
+  stem: Chicken is browned outside but dry inside. What failed?
+  options:
+  - Internal heat control
+  - Surface browning
+  - Acid balance
+  - Plate temperature
+  correct_index: 0
+  explanation: The browning worked, but the inside overcooked. The fix is better internal
+    heat control.
+  section_id: s_heat_browning_doneness
+- id: q_veg_water_release
+  cognitive_level: 1
+  stem: Why do many vegetables shrink during cooking?
+  options:
+  - They release water and their structure softens
+  - They absorb salt into nothing
+  - They turn into fat
+  - They lose all flavor instantly
+  correct_index: 0
+  explanation: Vegetables contain a lot of water and structure. Heat can release water and
+    soften that structure.
+  section_id: s_vegetables_water_structure
+- id: q_veg_dense_vs_leafy
+  cognitive_level: 2
+  stem: Which pair needs different heat expectations?
+  options:
+  - Spinach and carrot
+  - Two spinach leaves
+  - Two carrot coins
+  - Two pieces of lettuce
+  correct_index: 0
+  explanation: Tender leaves and dense roots behave differently. Density and structure change
+    cooking time.
+  section_id: s_vegetables_water_structure
+- id: q_veg_roasting_pale
+  cognitive_level: 3
+  stem: Your roasted vegetables are pale and soft. What should you change next time?
+  options:
+  - Use more space and drier surfaces
+  - Add more herbs only
+  - Cover the tray tightly
+  - Use a wetter pan
+  correct_index: 0
+  explanation: Pale, soft vegetables usually need better moisture control and spacing. Herbs
+    do not solve browning conditions.
+  section_id: s_vegetables_water_structure
+- id: q_eggs_set_heat
+  cognitive_level: 1
+  stem: What happens to eggs as they heat?
+  options:
+  - They set from liquid toward firm
+  - They turn into acid
+  - They stop needing salt
+  - They brown before warming
+  correct_index: 0
+  explanation: Egg proteins set as heat changes them. This is why texture can shift quickly.
+  section_id: s_eggs_gentle_heat
+- id: q_eggs_rubbery_clue
+  cognitive_level: 2
+  stem: Scrambled eggs are rubbery and dry. What is the likely issue?
+  options:
+  - Heat was too harsh or went too long
+  - They needed more vinegar
+  - They needed more pan crowding
+  - They were too bright
+  correct_index: 0
+  explanation: Rubbery, dry eggs point to overcooking or harsh heat. Acid is not the main
+    fix.
+  section_id: s_eggs_gentle_heat
+- id: q_eggs_gentle_move
+  cognitive_level: 3
+  stem: You want softer scrambled eggs. What cooking move helps most?
+  options:
+  - Use gentler heat and stop earlier
+  - Use maximum heat
+  - Add lots of water at the end
+  - Stir in raw flour
+  correct_index: 0
+  explanation: Gentler heat gives more control. Stopping earlier protects softness.
+  section_id: s_eggs_gentle_heat
+- id: q_meat_thickness_timing
+  cognitive_level: 1
+  stem: Why does thickness matter so much for meat?
+  options:
+  - The outside and center cook at different speeds
+  - Thick meat cannot be salted
+  - Thin meat never browns
+  - Thickness creates acid
+  correct_index: 0
+  explanation: Heat reaches the outside first. A thicker center needs more time to cook through.
+  section_id: s_meat_thickness_water
+- id: q_meat_dryness_water_loss
+  cognitive_level: 1
+  stem: What does dry overcooked meat usually indicate?
+  options:
+  - Too much moisture was lost
+  - It needed more plate space
+  - It had too much lemon
+  - It was cut too early to brown
+  correct_index: 0
+  explanation: Dryness usually comes from moisture loss during cooking. Sauce can help, but
+    it does not reverse the overcooking.
+  section_id: s_meat_thickness_water
+- id: q_meat_identify_thick_piece_risk
+  cognitive_level: 2
+  stem: Which meat is most likely to brown outside before the center is cooked?
+  options:
+  - A thick chicken breast
+  - A thin slice of bacon
+  - Loose ground meat spread out in a pan
+  - A small cube of cooked ham
+  correct_index: 0
+  explanation: Thick meat gives the outside and center very different timelines. It often
+    needs browning plus gentler cooking so the center can catch up.
+  section_id: s_meat_thickness_water
+- id: q_meat_pale_packed
+  cognitive_level: 3
+  stem: Ground meat is gray and wet instead of browned. What should you do next time?
+  options:
+  - Use more space and let moisture escape
+  - Add more raw garlic
+  - Cover the pan earlier
+  - Add lemon before browning
+  correct_index: 0
+  explanation: Gray, wet meat points to steaming and moisture buildup. Space and evaporation
+    support browning.
+  section_id: s_meat_thickness_water
+- id: q_meat_burnt_raw_center
+  cognitive_level: 4
+  stem: A thick chicken breast burns outside but is undercooked inside. What is the diagnosis?
+  options:
+  - The outside got too much heat before the center caught up
+  - It needed more salt only
+  - It needed a colder plate
+  - It had too much acid
+  correct_index: 0
+  explanation: The heat was not controlled for thickness. You need a method that lets the
+    center cook without burning the outside.
+  section_id: s_meat_thickness_water
+- id: q_sauce_two_jobs
+  cognitive_level: 1
+  stem: What are the two main jobs of a sauce in this section?
+  options:
+  - Adjust flavor and change texture
+  - Replace cooking and remove heat
+  - Make all food sour and salty
+  - Hide every mistake completely
+  correct_index: 0
+  explanation: Sauces affect both flavor and mouthfeel. They do not replace good cooking.
+  section_id: s_sauces_balance_texture
+- id: q_sauce_watery_texture
+  cognitive_level: 2
+  stem: A sauce tastes thin and disappears quickly on food. What issue should you inspect?
+  options:
+  - Texture and body
+  - Pan crowding
+  - Knife sharpness
+  - Egg freshness
+  correct_index: 0
+  explanation: A watery sauce may have a texture problem. Body affects how flavor coats and
+    carries.
+  section_id: s_sauces_balance_texture
+- id: q_sauce_heavy_salty
+  cognitive_level: 3
+  stem: A sauce is salty enough but feels heavy. What should you test first?
+  options:
+  - A small amount of acid
+  - More salt
+  - More butter
+  - More reduction without tasting
+  correct_index: 0
+  explanation: If salt is enough and the sauce is heavy, acid may bring balance. More fat
+    or salt can worsen the problem.
+  section_id: s_sauces_balance_texture
+- id: q_sauce_random_fixes
+  cognitive_level: 4
+  stem: Why is adding salt, vinegar, butter, and spices all at once a bad fix?
+  options:
+  - You cannot tell what helped or hurt
+  - It always makes sauce safer
+  - It guarantees balance
+  - It prevents tasting
+  correct_index: 0
+  explanation: Multiple changes at once destroy feedback. One adjustment at a time builds
+    judgment.
+  section_id: s_sauces_balance_texture
+- id: q_final_flat_soup
+  cognitive_level: 2
+  stem: A soup tastes muted, but not rich, sour, or burnt. What should you check first?
+  options:
+  - Salt
+  - Oil
+  - Pan crowding
+  - Cooking temperature
+  correct_index: 0
+  explanation: Muted or flat flavor often points to under-seasoning. Oil and heat can matter,
+    but they do not usually fix dullness first.
+  section_id: s_final_balance_diagnosis
+- id: q_final_creamy_heavy
+  cognitive_level: 3
+  stem: A creamy sauce tastes heavy but already salty enough. What is the best first test?
+  options:
+  - Add a few drops of acid and taste
+  - Add more salt anyway
+  - Add more cream to smooth it out
+  - Cook it until it browns
+  correct_index: 0
+  explanation: If it is salty enough but heavy, acid is a better first test. More cream or
+    salt pushes away from the problem.
+  section_id: s_final_balance_diagnosis
+- id: q_final_eggs_rubbery
+  cognitive_level: 4
+  stem: Scrambled eggs are dry and rubbery, even with enough salt. What was probably wrong?
+  options:
+  - Heat control went too far
+  - The eggs needed more acid
+  - The eggs needed stronger spices
+  - The pan needed to be more crowded
+  correct_index: 0
+  explanation: Dry, rubbery eggs are usually a heat and timing problem. Salt cannot fully
+    rescue eggs cooked too harshly.
+  section_id: s_final_balance_diagnosis
+- id: q_final_flat_heavy_tradeoff
+  cognitive_level: 5
+  stem: A rich sauce tastes both flat and heavy. You can adjust only one thing first. What
+    is the best first move?
+  options:
+  - Add a tiny pinch of salt, because flatness blocks diagnosis
+  - Add a large splash of vinegar, because heavy always means acid
+  - Add more butter, because richness needs richness
+  - Boil hard until the sauce thickens
+  correct_index: 0
+  explanation: If it is truly flat, a tiny salt test helps reveal the existing flavors before
+    judging acid. A large acid splash could overshoot before the base flavor is clear.
+  section_id: s_final_balance_diagnosis
