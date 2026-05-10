@@ -8,6 +8,14 @@ origin: docs/brainstorms/2026-04-24-cooking-fundamentals-app-brainstorm.md
 
 # Cooking Fundamentals App — V1 (Core Branch)
 
+> **Home-screen + core-loop shape redesigned** in
+> [docs/plans/2026-05-07-feat-main-screen-and-core-loop-redesign-plan.md](2026-05-07-feat-main-screen-and-core-loop-redesign-plan.md).
+> The original concept/lesson + per-branch-grid model in this plan was
+> replaced by section-shaped curriculum + linear path + Continue card.
+> Refer to the redesign plan for the canonical home / session / library
+> shape; this document still owns the broader v1 story (auth, env,
+> content pipeline foundations, monetization, streak design).
+
 ## Enhancement Summary
 
 - **Deepened on:** 2026-04-24

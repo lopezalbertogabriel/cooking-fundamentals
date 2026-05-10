@@ -1,7 +1,7 @@
 ---
 title: Main screen and core loop redesign
 type: feat
-status: active
+status: completed
 date: 2026-05-07
 origin: docs/brainstorms/2026-05-07-main-screen-and-core-loop-brainstorm.md
 supersedes:
@@ -737,13 +737,12 @@ export function playSound(key: keyof typeof players) {
 
 #### Phase 8: Cleanup + supersede
 
-- Delete `apps/mobile/app/lesson/[id].tsx`.
-- Delete the Phase 4 redirect.
-- Promote `apps/mobile/src/features/lesson/MCQ.tsx` → `apps/mobile/src/features/session/MCQ.tsx` if naming feels off.
-- Remove `@react-navigation/bottom-tabs` from `apps/mobile/package.json` if still present.
-- Mark A.6 Phase 5 (Review tab) as superseded in the A.6 plan frontmatter.
-- Update `docs/plans/2026-04-24-feat-cooking-fundamentals-app-v1-plan.md` home-screen section to reference this plan.
-- Remove now-obsolete `apps/mobile/src/shared/content/branches/` directory.
+- [x] Delete `apps/mobile/app/lesson/[id].tsx` (Phase 0 redirect stub) and remove its Stack.Screen entry.
+- [x] MCQ.tsx — already lives at `apps/mobile/src/features/session/MCQ.tsx` (Phase 4 created it fresh; the old `features/lesson/` location was deleted in Phase 0).
+- [x] Remove `@react-navigation/bottom-tabs` from `apps/mobile/package.json`. Verified no runtime imports reference it.
+- [x] Mark A.6 plan as superseded in its frontmatter (`status: superseded`, `superseded_by: ...`) with a banner at the top.
+- [x] Add a banner to `docs/plans/2026-04-24-feat-cooking-fundamentals-app-v1-plan.md` pointing the home-screen / core-loop story at this redesign plan.
+- [x] `apps/mobile/src/shared/content/branches/` — already gone (Phase 0).
 
 **Success criteria**: `pnpm typecheck` clean; `pnpm validate` clean; `pnpm --filter mobile lint` clean; app boots through end-to-end golden path.
 

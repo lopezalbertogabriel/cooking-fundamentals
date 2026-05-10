@@ -1,12 +1,19 @@
 ---
 title: A.6 — Leveled Mastery + Review Tab
 type: feat
-status: active
+status: superseded
+superseded_by: docs/plans/2026-05-07-feat-main-screen-and-core-loop-redesign-plan.md
 date: 2026-05-06
 origin: docs/brainstorms/2026-05-06-a6-leveled-mastery-brainstorm.md
 ---
 
 # A.6 — Leveled Mastery + Review Tab
+
+> **Superseded by the main-screen / core-loop redesign.** The cognitive ladder
+> (now L1–L5) and `body_blocks` survived; the Review-tab UI surface and the
+> concept/lesson schema were replaced by section-shaped curriculum + linear
+> path + ◆ cross-branch insertion. See
+> [docs/plans/2026-05-07-feat-main-screen-and-core-loop-redesign-plan.md](2026-05-07-feat-main-screen-and-core-loop-redesign-plan.md).
 
 ## Enhancement Summary
 
