@@ -23,6 +23,7 @@ export async function upsertSections(rows: Section[]): Promise<void> {
     body_blocks: s.body_blocks,
     nodes: s.nodes,
     sources: s.sources,
+    illustration: s.illustration ?? null,
   }));
   const { error } = await db.from("sections").upsert(dbRows, { onConflict: "id" });
   if (error) throw new Error(`sections upsert: ${error.message}`);

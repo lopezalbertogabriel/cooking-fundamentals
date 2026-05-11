@@ -31,6 +31,7 @@ export type Section = {
   body_blocks: BodyBlock[];
   nodes: SectionNode[];
   sources: string[];
+  illustration: string | null; // asset key into the mobile illustration registry; null → placeholder fallback
 };
 
 export type Question = {

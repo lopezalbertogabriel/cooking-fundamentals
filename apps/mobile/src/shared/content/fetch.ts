@@ -23,7 +23,7 @@ export async function fetchContentMeta(): Promise<{ contentHash: string }> {
 export async function fetchSections(): Promise<Section[]> {
   const { data, error } = await supabase
     .from("sections")
-    .select("id, ordinal, branch, title, body_blocks, nodes, sources")
+    .select("id, ordinal, branch, title, body_blocks, nodes, sources, illustration")
     .order("ordinal", { ascending: true });
   if (error) throw new Error(`fetchSections: ${error.message}`);
   return (data ?? []) as Section[];

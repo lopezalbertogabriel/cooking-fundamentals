@@ -135,6 +135,7 @@ Each section has:
 - `body_blocks` — multi-paragraph theory (Liven-style progressive reveal)
 - `nodes` — the **author-declared node sequence** (see below)
 - `sources` — short citation strings
+- `illustration` *(optional)* — asset key for the home roadmap card. Maps to a PNG in the mobile bundle's illustration registry. Sections without an `illustration` render a placeholder fallback on the home. Snake-case key (e.g. `salt_shaker`, `knife`). Author the PNG alongside the YAML; missing keys log a dev warning and fall back gracefully.
 
 ## Node sequence
 

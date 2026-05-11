@@ -26,7 +26,7 @@ export default function LibrarySection() {
   const currentNodeId = useCurrentNodeId();
   const masteredSet = useMasteredSections();
 
-  if (!section) return <Redirect href="/library" />;
+  if (!section) return <Redirect href="/" />;
 
   // Refuse to render theory for a future-locked section. The list
   // shouldn't produce these URLs, but a deep link or stale state
@@ -34,7 +34,7 @@ export default function LibrarySection() {
   const view = buildSectionViews(currentNodeId, sections, masteredSet).find(
     (v) => v.section.id === section.id,
   );
-  if (view?.status === "locked") return <Redirect href="/library" />;
+  if (view?.status === "locked") return <Redirect href="/" />;
 
   return (
     <>

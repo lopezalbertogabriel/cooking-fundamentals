@@ -44,6 +44,10 @@ const Section = z
     body_blocks: z.array(BodyBlock).min(1),
     nodes: z.array(Node).min(1),
     sources: z.array(z.string().min(1)).default([]),
+    // Optional asset key for the mobile illustration registry.
+    // No validation against actual bundled assets — runtime falls
+    // back to a placeholder if the key is unknown.
+    illustration: z.string().min(1).optional(),
   })
   .refine((s) => s.nodes[0]?.kind === "theory", {
     message: "first node must be { kind: 'theory' }",

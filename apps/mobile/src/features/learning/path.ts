@@ -35,6 +35,12 @@ type ParsedNodeId =
 // terminal screen.
 export const DONE_NODE_ID = "n_done";
 
+// Engine inserts a cross-branch recap after every Nth completed section.
+// Exported so the home roadmap builder (features/home/buildRoadmap.ts)
+// pre-renders cross-branch stops at the same cadence — both consumers
+// reference this constant to prevent drift.
+export const CROSS_BRANCH_EVERY = 2;
+
 export function sectionNodeId(sectionId: string, index: number): string {
   return `n_${sectionId}_${index}`;
 }
@@ -153,9 +159,9 @@ export function advanceFrom(
   // Decide whether to insert a cross_branch before the next section.
   const masteredSectionId = section.id;
 
-  if (sectionsSinceCb >= 1) {
-    // Two sections completed since last cross_branch — insert one now.
-    // Counter stays at 1 during the cross_branch; resets to 0 once
+  if (sectionsSinceCb >= CROSS_BRANCH_EVERY - 1) {
+    // CROSS_BRANCH_EVERY sections completed since last cross_branch — insert one now.
+    // Counter stays at the threshold during the cross_branch; resets to 0 once
     // the cross_branch passes.
     return {
       nextNodeId: crossBranchNodeId(section.id),
