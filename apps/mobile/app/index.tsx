@@ -1,17 +1,17 @@
-// v1.1 home — upward-climbing roadmap of every section + interleaved
-// cross-branch ◆ stops. Replaces the Phase 5 PathWindow + ContinueCard
-// + LookupButton layout.
+// v1.1 home — upward-climbing roadmap of every node + interleaved
+// section dividers + cross-branch ◆ stops. One row per node
+// (theory + each practice) so the user sees the whole journey, not
+// just section-level milestones.
 //
 // Inverted FlatList semantics: data[0] renders at the visual BOTTOM,
 // indices grow upward. Entries are passed in earliest-first order;
-// the inverted transform handles the visual direction. No array
-// reverse needed.
+// the inverted transform handles the visual direction.
 //
 // Tap dispatch:
-//   current section / cross-branch → /session (active engagement)
-//   past mastered section          → /library/[sectionId] (read-only theory)
-//   past mastered cross-branch     → no-op (no theory to re-read)
-//   locked                         → no-op (a11y hint says "not yet")
+//   current node                  → /session (active engagement)
+//   past mastered theory/practice → /library/[sectionId] (read-only theory)
+//   past mastered cross-branch    → no-op (no theory to re-read)
+//   section_header / locked       → no-op
 
 import { useRouter } from "expo-router";
 import { useEffect, useMemo, useRef } from "react";
@@ -23,7 +23,7 @@ import {
   keyForEntry,
   type RoadmapEntry,
 } from "@/src/features/home/buildRoadmap";
-import { ROADMAP_CARD_HEIGHT, RoadmapCard } from "@/src/features/home/RoadmapCard";
+import { RoadmapCard, heightForEntry } from "@/src/features/home/RoadmapCard";
 import { useCurrentNodeId, useMasteredSections } from "@/src/features/learning/usePath";
 import { usePathStore } from "@/src/features/learning/pathStore";
 import { useAllSections } from "@/src/shared/content/hooks";
@@ -48,8 +48,25 @@ export default function Index() {
     () => buildRoadmapEntries(sections, currentNodeId, mastered),
     [sections, currentNodeId, mastered],
   );
+
+  // Pre-compute the cumulative offset for each entry so getItemLayout
+  // is O(1) per call (variable heights — headers shorter than nodes).
+  const offsets = useMemo(() => {
+    const out = new Array<number>(entries.length);
+    let total = 0;
+    for (let i = 0; i < entries.length; i++) {
+      out[i] = total;
+      total += heightForEntry(entries[i]);
+    }
+    return out;
+  }, [entries]);
+
   const currentIndex = useMemo(
-    () => entries.findIndex((e) => e.status === "current"),
+    () =>
+      entries.findIndex(
+        (e) =>
+          e.kind !== "section_header" && e.status === "current",
+      ),
     [entries],
   );
 
@@ -65,16 +82,19 @@ export default function Index() {
   }, [currentIndex, reduceMotion]);
 
   const onTap = (entry: RoadmapEntry) => {
-    if (entry.status === "locked") return;
+    if (entry.kind === "section_header") return;
+    if (entry.status === "future") return;
     if (entry.status === "current") {
       router.push("/session");
       return;
     }
-    // mastered
-    if (entry.kind === "section") {
-      router.push({ pathname: "/library/[sectionId]", params: { sectionId: entry.section.id } });
-    }
-    // past cross-branch — no-op
+    // past — re-read theory for the section. Cross-branch past = no-op
+    // since there's no theory associated.
+    if (entry.kind === "cross_branch") return;
+    router.push({
+      pathname: "/library/[sectionId]",
+      params: { sectionId: entry.section.id },
+    });
   };
 
   return (
@@ -87,22 +107,19 @@ export default function Index() {
           data={entries}
           inverted
           keyExtractor={keyForEntry}
-          renderItem={({ item }) => <RoadmapCard entry={item} onPress={() => onTap(item)} />}
+          renderItem={({ item }) => (
+            <RoadmapCard entry={item} onPress={() => onTap(item)} />
+          )}
           getItemLayout={(_, i) => ({
-            length: ROADMAP_CARD_HEIGHT + space.xs * 2,
-            offset: (ROADMAP_CARD_HEIGHT + space.xs * 2) * i,
+            length: heightForEntry(entries[i]),
+            offset: offsets[i] ?? 0,
             index: i,
           })}
-          // initialScrollIndex puts the item at viewport top by default.
-          // With current at "top", the user sees their next step plus
-          // what they've already done below it.
           initialScrollIndex={Math.max(0, currentIndex)}
-          initialNumToRender={Math.min(entries.length, 12)}
+          initialNumToRender={Math.min(entries.length, 16)}
           windowSize={5}
           removeClippedSubviews={false}
           onScrollToIndexFailed={(info) => {
-            // Fallback for the race when getItemLayout disagrees with
-            // measured layout (e.g. async fonts settle after first paint).
             listRef.current?.scrollToOffset({
               offset: info.averageItemLength * info.index,
               animated: false,
@@ -111,7 +128,7 @@ export default function Index() {
               listRef.current?.scrollToIndex({ index: info.index, animated: false });
             }, 50);
           }}
-          contentContainerStyle={{ paddingHorizontal: space.md, paddingVertical: space.md }}
+          contentContainerStyle={{ paddingVertical: space.md }}
         />
       )}
 

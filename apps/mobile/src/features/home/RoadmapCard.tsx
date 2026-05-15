@@ -1,11 +1,13 @@
-// One row in the home roadmap. Three regions: illustration left,
-// title middle, status indicator right. Fixed height so the
-// inverted FlatList's getItemLayout stays exact.
+// One row in the home roadmap. Four variants:
+//   section_header — short divider, non-tappable
+//   theory          — opens the section's body_blocks
+//   practice        — opens the section's practice batch at a given level
+//   cross_branch    — opens the synthetic recap node
 //
-// Accessibility: the Pressable is the single a11y node for the card.
-// The illustration and status badge are decorative — both are hidden
-// from VoiceOver / TalkBack so the screen reader doesn't read four
-// separate items per card.
+// Accessibility: each card is a single Pressable a11y node. The image
+// and status badge are decorative — both hidden from VoiceOver /
+// TalkBack so the screen reader doesn't read four separate items per
+// card.
 
 import { Image } from "expo-image";
 import { Pressable, View } from "react-native";
@@ -17,9 +19,18 @@ import {
 import { Text } from "@/src/shared/ui/Text";
 import { colors, radius, space } from "@/src/shared/theme";
 
-import type { RoadmapEntry } from "./buildRoadmap";
+import type { NodeStatus, RoadmapEntry, SectionStatus } from "./buildRoadmap";
 
-export const ROADMAP_CARD_HEIGHT = 96;
+export const NODE_CARD_HEIGHT = 80;
+export const SECTION_HEADER_HEIGHT = 48;
+
+// Single source of truth for per-entry height so the home's
+// getItemLayout can compute precise offsets without measuring.
+export function heightForEntry(entry: RoadmapEntry): number {
+  return entry.kind === "section_header"
+    ? SECTION_HEADER_HEIGHT
+    : NODE_CARD_HEIGHT;
+}
 
 type Props = {
   entry: RoadmapEntry;
@@ -27,7 +38,57 @@ type Props = {
 };
 
 export function RoadmapCard({ entry, onPress }: Props) {
-  const isLocked = entry.status === "locked";
+  if (entry.kind === "section_header") return <SectionHeader entry={entry} />;
+  return <NodeCard entry={entry} onPress={onPress} />;
+}
+
+// ─── section header ─────────────────────────────────────────────────
+
+function SectionHeader({
+  entry,
+}: {
+  entry: Extract<RoadmapEntry, { kind: "section_header" }>;
+}) {
+  const suffix = suffixForSection(entry.status);
+  const muted = entry.status !== "current";
+  return (
+    <View
+      style={{
+        height: SECTION_HEADER_HEIGHT,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: space.sm,
+        paddingHorizontal: space.md,
+      }}
+      accessibilityRole="header"
+      accessibilityLabel={`${entry.section.title}${suffix ? `, ${suffix.trim()}` : ""}`}
+    >
+      <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
+      <Text
+        variant="small"
+        muted={muted}
+        weight={entry.status === "current" ? "600" : undefined}
+      >
+        {entry.section.title}
+        {suffix}
+      </Text>
+      <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
+    </View>
+  );
+}
+
+function suffixForSection(status: SectionStatus): string {
+  if (status === "mastered") return " ✓";
+  if (status === "locked") return " (locked)";
+  return "";
+}
+
+// ─── node card ──────────────────────────────────────────────────────
+
+type NodeEntry = Exclude<RoadmapEntry, { kind: "section_header" }>;
+
+function NodeCard({ entry, onPress }: { entry: NodeEntry; onPress: () => void }) {
+  const isLocked = entry.status === "future";
   const isCurrent = entry.status === "current";
 
   return (
@@ -40,8 +101,9 @@ export function RoadmapCard({ entry, onPress }: Props) {
       accessibilityHint={hintFor(entry)}
       accessibilityState={{ disabled: isLocked, selected: isCurrent }}
       style={{
-        height: ROADMAP_CARD_HEIGHT,
-        marginVertical: space.xs,
+        height: NODE_CARD_HEIGHT,
+        marginVertical: space.xs / 2,
+        marginHorizontal: space.md,
         opacity: isLocked ? 0.55 : 1,
       }}
     >
@@ -60,7 +122,11 @@ export function RoadmapCard({ entry, onPress }: Props) {
       >
         <Illustration entry={entry} />
         <View style={{ flex: 1 }}>
-          <Text variant="body" weight={isCurrent ? "600" : "400"} muted={isLocked}>
+          <Text
+            variant="body"
+            weight={isCurrent ? "600" : "400"}
+            muted={isLocked}
+          >
             {titleFor(entry)}
           </Text>
         </View>
@@ -72,14 +138,11 @@ export function RoadmapCard({ entry, onPress }: Props) {
 
 // ─── illustration ───────────────────────────────────────────────────
 
-function Illustration({ entry }: { entry: RoadmapEntry }) {
-  const key =
-    entry.kind === "section"
-      ? (entry.section.illustration as IllustrationKey | null)
-      : ("recap" as IllustrationKey);
+function Illustration({ entry }: { entry: NodeEntry }) {
+  const key = illustrationKeyFor(entry);
   const source = getIllustration(key);
 
-  const size = 56;
+  const size = 48;
   const a11y = {
     accessibilityElementsHidden: true,
     importantForAccessibility: "no-hide-descendants" as const,
@@ -96,9 +159,7 @@ function Illustration({ entry }: { entry: RoadmapEntry }) {
     );
   }
 
-  // Placeholder fallback: colored circle. Tinted by branch when
-  // available so different sections still feel distinct without
-  // illustrations. Cross-branch falls back to a neutral muted tone.
+  // Branch-tinted placeholder until real illustrations land.
   const tint = pickPlaceholderTint(entry);
   return (
     <View
@@ -113,11 +174,16 @@ function Illustration({ entry }: { entry: RoadmapEntry }) {
   );
 }
 
-function pickPlaceholderTint(entry: RoadmapEntry): string {
-  if (entry.kind !== "section") return colors.bgMuted;
-  // Very light branch-tinted placeholder until real illustrations land.
-  // Defer real branch palette to a future visual pass; these are just
-  // soft pastels to differentiate sections at a glance.
+function illustrationKeyFor(entry: NodeEntry): IllustrationKey | string | null {
+  if (entry.kind === "cross_branch") return "recap";
+  // All node kinds within a section share the section's illustration —
+  // continuity over per-node variety (per the brainstorm: cards have
+  // a picture, not "every node has its own illustration").
+  return entry.section.illustration as IllustrationKey | null;
+}
+
+function pickPlaceholderTint(entry: NodeEntry): string {
+  if (entry.kind === "cross_branch") return colors.bgMuted;
   switch (entry.section.branch) {
     case "salt":
       return "#fef9c3";
@@ -134,11 +200,11 @@ function pickPlaceholderTint(entry: RoadmapEntry): string {
 
 // ─── status badge ──────────────────────────────────────────────────
 
-function StatusBadge({ status }: { status: RoadmapEntry["status"] }) {
+function StatusBadge({ status }: { status: NodeStatus }) {
   let symbol: string;
   let bg: string;
   let fg: string;
-  if (status === "mastered") {
+  if (status === "past") {
     symbol = "✓";
     bg = colors.success;
     fg = "#ffffff";
@@ -155,8 +221,8 @@ function StatusBadge({ status }: { status: RoadmapEntry["status"] }) {
   return (
     <View
       style={{
-        width: 32,
-        height: 32,
+        width: 28,
+        height: 28,
         borderRadius: radius.full,
         backgroundColor: bg,
         alignItems: "center",
@@ -165,7 +231,7 @@ function StatusBadge({ status }: { status: RoadmapEntry["status"] }) {
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      <Text style={{ color: fg, fontSize: 14, lineHeight: 16 }} weight="600">
+      <Text style={{ color: fg, fontSize: 12, lineHeight: 14 }} weight="600">
         {symbol}
       </Text>
     </View>
@@ -174,30 +240,25 @@ function StatusBadge({ status }: { status: RoadmapEntry["status"] }) {
 
 // ─── labels ────────────────────────────────────────────────────────
 
-function titleFor(entry: RoadmapEntry): string {
-  return entry.kind === "section" ? entry.section.title : "Quick recap";
+function titleFor(entry: NodeEntry): string {
+  if (entry.kind === "cross_branch") return "Quick recap";
+  if (entry.kind === "theory") return "Theory";
+  return `Practice · L${entry.level}`;
 }
 
-// Locked → lead with "Locked." (VoiceOver users skip without waiting
-// for trailing state). Current/mastered → title first, state at end
-// so the reader-appended state doesn't double up.
-function labelFor(entry: RoadmapEntry): string {
-  const title = titleFor(entry);
-  if (entry.status === "locked") return `Locked. ${title}`;
-  if (entry.status === "current") return `${title}, current`;
-  // mastered
-  return entry.kind === "section" ? `${title}, mastered` : `${title}, done`;
+function labelFor(entry: NodeEntry): string {
+  // Section context already on the divider header above; just announce
+  // the node type + state. Locked leads with 'Locked.' so VO users
+  // skip without waiting.
+  const t = titleFor(entry);
+  if (entry.status === "future") return `Locked. ${t}`;
+  if (entry.status === "current") return `${t}, current`;
+  return `${t}, done`;
 }
 
-function hintFor(entry: RoadmapEntry): string | undefined {
-  if (entry.status === "locked") {
-    return "Complete the previous sections to unlock";
-  }
-  if (entry.status === "current") {
-    return "Double tap to continue";
-  }
-  if (entry.kind === "section") {
-    return "Double tap to re-read the theory";
-  }
+function hintFor(entry: NodeEntry): string | undefined {
+  if (entry.status === "future") return "Not yet — keep going to unlock";
+  if (entry.status === "current") return "Double tap to continue";
+  if (entry.kind === "theory") return "Double tap to re-read";
   return undefined;
 }

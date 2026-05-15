@@ -1,31 +1,58 @@
-// Pure roadmap builder. Returns the flat sequence of cards the home
-// screen renders: every section in ordinal order, interleaved with
-// synthetic cross-branch ◆ stops every 2 sections (mirroring the
-// engine's insertion rule in features/learning/path.ts).
+// Pure roadmap builder. Returns the flat sequence of entries the home
+// screen renders: every individual node (theory + each practice) in
+// every section, separated by section_header dividers, with synthetic
+// cross-branch ◆ stops interleaved every CROSS_BRANCH_EVERY sections.
 //
 // The output is consumed by an inverted FlatList — index 0 sits at
 // the visual bottom (earliest in the journey), indices grow upward.
 //
-// Cross-branch positions are deterministic ("after every 2 sections")
-// so we can pre-render future cross-branch stops as locked cards,
-// giving the user honest visibility into the shape of the journey.
+// Per-node entries (not per-section) so the home is a real path the
+// user advances through, one card at a time — mirroring the engine's
+// internal node sequence. The brainstorm calls this out explicitly:
+// "list of nodes advances upwards", "node cards have a picture".
 
-import { CROSS_BRANCH_EVERY, parseNodeId } from "@/src/features/learning/path";
-import type { Section } from "@/src/shared/content/types";
+import {
+  CROSS_BRANCH_EVERY,
+  parseNodeId,
+  sectionNodeId,
+} from "@/src/features/learning/path";
+import type {
+  CognitiveLevel,
+  Section,
+  SectionNode,
+} from "@/src/shared/content/types";
 
-export type EntryStatus = "mastered" | "current" | "locked";
+export type NodeStatus = "past" | "current" | "future";
+export type SectionStatus = "mastered" | "current" | "locked";
 
 export type RoadmapEntry =
-  | { kind: "section"; section: Section; status: EntryStatus }
+  // Section divider — non-tappable, scannable grouping anchor.
+  | {
+      kind: "section_header";
+      section: Section;
+      status: SectionStatus;
+    }
+  // Theory node — opens the section's body_blocks.
+  | {
+      kind: "theory";
+      section: Section;
+      nodeId: string;
+      status: NodeStatus;
+    }
+  // Practice node at a specific cognitive level.
+  | {
+      kind: "practice";
+      section: Section;
+      level: CognitiveLevel;
+      nodeId: string;
+      status: NodeStatus;
+    }
+  // Cross-branch ◆ recap stop, runtime-synthetic.
   | {
       kind: "cross_branch";
-      // Synthetic id used for keyExtractor and tap routing. The engine's
-      // real cross-branch id (when this slot is the user's current
-      // node) is `n_cb_after_<afterSectionId>`. The roadmap uses the
-      // same string so the current-entry detection lines up.
-      id: string;
       afterSectionId: string;
-      status: EntryStatus;
+      nodeId: string;             // synthetic id (matches engine's encoding)
+      status: NodeStatus;
     };
 
 export function buildRoadmapEntries(
@@ -34,63 +61,90 @@ export function buildRoadmapEntries(
   masteredSectionIds: ReadonlySet<string>,
 ): RoadmapEntry[] {
   const sorted = [...sections].sort((a, b) => a.ordinal - b.ordinal);
-
-  // Decode the user's current position once.
   const parsed = currentNodeId ? parseNodeId(currentNodeId) : null;
+
   const currentSectionId =
     parsed && parsed.kind === "section" ? parsed.section_id : null;
+  const currentNodeIndex =
+    parsed && parsed.kind === "section" ? parsed.index : -1;
   const currentCrossBranchAfter =
     parsed && parsed.kind === "cross_branch" ? parsed.afterSectionId : null;
 
-  // Index sections by id for quick "is this section mastered?" lookups.
-  // (masteredSectionIds is already a Set; this is for clarity downstream.)
-  const isMastered = (id: string) => masteredSectionIds.has(id);
-
-  // Walk sections in order, emitting each section's entry and inserting
-  // a cross-branch stop after every Nth section (where N comes from the
-  // engine's CROSS_BRANCH_EVERY constant). Status of each entry depends
-  // on the user's current position relative to it.
   const entries: RoadmapEntry[] = [];
 
-  for (let i = 0; i < sorted.length; i++) {
-    const section = sorted[i];
-    entries.push({
-      kind: "section",
-      section,
-      status:
-        section.id === currentSectionId
-          ? "current"
-          : isMastered(section.id)
-            ? "mastered"
-            : "locked",
-    });
+  for (let sIdx = 0; sIdx < sorted.length; sIdx++) {
+    const section = sorted[sIdx];
+    const isMastered = masteredSectionIds.has(section.id);
+    const isCurrent = section.id === currentSectionId;
+    const sectionStatus: SectionStatus = isMastered
+      ? "mastered"
+      : isCurrent
+        ? "current"
+        : "locked";
 
-    // Insert a cross-branch stop after every CROSS_BRANCH_EVERY-th
-    // section (positions 2, 4, 6, ...). Skip the trailing one if it
-    // would land after the very last section — there's no recap if
-    // there's nothing left to ramp toward.
-    const isCrossBranchSlot = (i + 1) % CROSS_BRANCH_EVERY === 0;
-    const isLastSection = i === sorted.length - 1;
+    // Section divider first (renders below the section's nodes under
+    // inversion — see below for ordering note).
+    entries.push({ kind: "section_header", section, status: sectionStatus });
+
+    // Then each node in author-declared order.
+    for (let nIdx = 0; nIdx < section.nodes.length; nIdx++) {
+      const node = section.nodes[nIdx];
+      const nodeStatus: NodeStatus = isMastered
+        ? "past"
+        : isCurrent
+          ? nIdx < currentNodeIndex
+            ? "past"
+            : nIdx === currentNodeIndex
+              ? "current"
+              : "future"
+          : "future";
+      const nodeId = sectionNodeId(section.id, nIdx);
+
+      entries.push(buildNodeEntry(section, node, nIdx, nodeId, nodeStatus));
+    }
+
+    // Cross-branch stop after every CROSS_BRANCH_EVERY-th section,
+    // mirroring the engine's insertion rule. Skip the trailing one
+    // (no recap if there's nothing left to ramp toward).
+    const isCrossBranchSlot = (sIdx + 1) % CROSS_BRANCH_EVERY === 0;
+    const isLastSection = sIdx === sorted.length - 1;
     if (isCrossBranchSlot && !isLastSection) {
+      const cbStatus: NodeStatus =
+        currentCrossBranchAfter === section.id
+          ? "current"
+          : everyMastered(sorted.slice(0, sIdx + 1), masteredSectionIds) &&
+              userHasMovedPast(section.id, sorted, parsed)
+            ? "past"
+            : "future";
       entries.push({
         kind: "cross_branch",
-        id: `n_cb_after_${section.id}`,
         afterSectionId: section.id,
-        status:
-          currentCrossBranchAfter === section.id
-            ? "current"
-            : // Mastered if every prior section (1..i+1) is mastered and
-              // the user has moved past this cross-branch (current is on
-              // a later section or another later cross-branch).
-              everyMastered(sorted.slice(0, i + 1), masteredSectionIds) &&
-                userHasMovedPast(section.id, sorted, parsed, masteredSectionIds)
-              ? "mastered"
-              : "locked",
+        nodeId: `n_cb_after_${section.id}`,
+        status: cbStatus,
       });
     }
   }
 
   return entries;
+}
+
+function buildNodeEntry(
+  section: Section,
+  node: SectionNode,
+  nIdx: number,
+  nodeId: string,
+  status: NodeStatus,
+): RoadmapEntry {
+  if (node.kind === "theory") {
+    return { kind: "theory", section, nodeId, status };
+  }
+  return {
+    kind: "practice",
+    section,
+    level: node.level,
+    nodeId,
+    status,
+  };
 }
 
 function everyMastered(
@@ -100,21 +154,12 @@ function everyMastered(
   return sections.every((s) => mastered.has(s.id));
 }
 
-// True if the user's current position is strictly past the cross-branch
-// stop that lives after `afterSectionId`. The cross-branch is past when
-// either (a) the user is on a later section, or (b) the user is on a
-// later cross-branch.
 function userHasMovedPast(
   afterSectionId: string,
   sections: Section[],
   parsed: ReturnType<typeof parseNodeId>,
-  mastered: ReadonlySet<string>,
 ): boolean {
-  if (!parsed) {
-    // No current — curriculum complete. Past cross-branches are
-    // mastered only if their bracketing sections are all mastered.
-    return everyMastered(sections, mastered);
-  }
+  if (!parsed) return true; // curriculum complete
   const afterIdx = sections.findIndex((s) => s.id === afterSectionId);
   if (afterIdx < 0) return false;
 
@@ -122,15 +167,15 @@ function userHasMovedPast(
     const currentIdx = sections.findIndex((s) => s.id === parsed.section_id);
     return currentIdx > afterIdx;
   }
-  // parsed.kind === "cross_branch"
   const cbAfterIdx = sections.findIndex(
     (s) => s.id === parsed.afterSectionId,
   );
   return cbAfterIdx > afterIdx;
 }
 
-// Stable key for FlatList. Sections use their id directly; cross-branch
-// entries use the synthetic `id` field already on the entry.
+// Stable key for FlatList. Section headers don't have a synthetic node
+// id, so prefix by entry kind for uniqueness.
 export function keyForEntry(entry: RoadmapEntry): string {
-  return entry.kind === "section" ? entry.section.id : entry.id;
+  if (entry.kind === "section_header") return `h:${entry.section.id}`;
+  return entry.nodeId;
 }
