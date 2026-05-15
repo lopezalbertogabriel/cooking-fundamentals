@@ -24,6 +24,7 @@ const ROOT = resolve(SCRIPT_DIR, "../..");
 const CONTENT_DIR = `${ROOT}/content`;
 
 const validateOnly = process.argv.includes("--validate-only");
+const resetFirst = process.argv.includes("--reset");
 
 // Walks content/**/*.yaml. Each file can use either shape:
 //
@@ -137,6 +138,11 @@ async function main(): Promise<void> {
   const { detectDrift, reportDrift } = await import("./drift.js");
 
   const { sections, questions } = content;
+
+  if (resetFirst) {
+    const { resetEverything } = await import("./reset.js");
+    await resetEverything();
+  }
 
   process.stderr.write(`→ upserting ${sections.length} section(s)\n`);
   await upsertSections(sections);

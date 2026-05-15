@@ -11,6 +11,7 @@
   "packageManager": "pnpm@10.33.2",
   "scripts": {
     "seed": "tsx scripts/seed/index.ts",
+    "reseed": "tsx scripts/seed/index.ts --reset",
     "validate": "tsx scripts/seed/index.ts --validate-only",
     "start": "pnpm --filter mobile start",
     "ios": "pnpm --filter mobile ios",
